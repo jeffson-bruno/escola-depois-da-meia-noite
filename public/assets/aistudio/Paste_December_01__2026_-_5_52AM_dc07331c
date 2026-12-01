@@ -1,0 +1,1125 @@
+# PROMPT-05 — Inteligência Artificial, Patrulhamento, Perseguição, Captura do Vigia e Correção do Direcionamento da Lanterna
+
+## 1. Contexto do projeto
+
+Continue trabalhando no projeto existente **A Escola Depois da Meia-Noite**, desenvolvido para apresentação acadêmica do Curso Técnico em Desenvolvimento de Sistemas.
+
+Stack tecnológica existente:
+
+- Phaser 3.
+- TypeScript.
+- React.
+- Vite.
+- Tailwind CSS.
+- Vitest.
+
+Etapas anteriores:
+
+- IMP-01 — Fundação, arquitetura e assets.
+- IMP-02 — Seleção de personagens, movimentação e animações.
+- IMP-03 — Mapa, colisões, portas, navegação e iluminação ambiental.
+- IMP-04 — Sobrevivência, inventário, objetivos, lanterna e transições cinematográficas.
+- IMP-04.1 — Hotfix de posicionamento e renderização da lanterna.
+
+Baseline reportado:
+
+- 15 arquivos de testes.
+- 64 testes automatizados aprovados.
+- TypeScript sem erros.
+- ESLint sem erros ou avisos.
+- Build de produção aprovado.
+
+O responsável pelo projeto autorizou a implementação da IMP-05 e solicitou adicionalmente a correção de um defeito pontual no direcionamento da lanterna.
+
+Trabalhar utilizando a metodologia Research → Plan → Implement, respeitando as especificações e decisões anteriores.
+
+## 2. Objetivos desta etapa
+
+Implementar exclusivamente:
+
+1. Correção do direcionamento da lanterna — BUG-IMP04-002.
+2. Integração visual do Vigia.
+3. Inteligência artificial baseada em Finite State Machine.
+4. Patrulhamento autônomo.
+5. Percepção visual, auditiva e luminosa.
+6. Navegação utilizando o sistema A* existente.
+7. Perseguição e busca.
+8. Interação com portas e esconderijos.
+9. Agressividade progressiva.
+10. Captura do jogador.
+11. Game Over.
+12. Reinício seguro da partida.
+13. Testes automatizados e documentação.
+
+## 3. Restrições obrigatórias
+
+- Não reconstruir o projeto.
+- Não substituir Phaser, React ou TypeScript.
+- Não modificar os assets oficiais.
+- Não gerar novos sprites ou mapas.
+- Não alterar o layout da escola.
+- Não remover ou enfraquecer colisões.
+- Não remover o sistema de raycasting.
+- Não substituir o sistema de navegação existente.
+- Não reintroduzir ranking.
+- Não modificar desnecessariamente os menus existentes.
+- Não alterar as regras de vitória.
+- Não adicionar combate ou armas.
+- Não adicionar multiplayer.
+- Não adicionar backend ou APIs externas.
+- Não utilizar serviços externos durante a execução do jogo.
+- Não executar operações Git ou deploy.
+- Não iniciar a IMP-06.
+- Não remover testes para mascarar regressões.
+
+Preservar as funcionalidades existentes e evitar refatorações fora do escopo.
+
+## 4. Fase A — Research
+
+Antes de modificar qualquer arquivo, realizar uma inspeção read-only do projeto.
+
+Consultar, quando existentes:
+
+- docs/GAME-SPEC.md
+- docs/ARCHITECTURE.md
+- docs/ASSET-MANIFEST.md
+- docs/IMPLEMENTATION-ROADMAP.md
+- docs/IMP-03-REPORT.md
+- docs/IMP-04-REPORT.md
+- docs/IMP-04.1-REPORT.md
+- docs/LIGHTING-SYSTEM.md
+
+Inspecionar:
+
+- SchoolScene.
+- Player.
+- GameSessionManager.
+- FlashlightSystem.
+- LightingSystem.
+- lightingModel.
+- Sistema de navegação A*.
+- Grade de navegação.
+- Sistema de colisões.
+- Sistema de portas.
+- HidingSystem.
+- ObjectiveSystem.
+- PowerSystem.
+- Sistema de eventos de gameplay.
+- gameBalance.
+- assetManifest.
+- getVigiaQuerySnapshot().
+- Sistema de estados e transições React/Phaser.
+- Modo de diagnóstico existente.
+
+Identificar os nomes e caminhos reais dos arquivos antes de propor alterações.
+
+Verificar:
+
+- Escala real do mapa.
+- Velocidades atuais do jogador.
+- Dimensões dos colliders.
+- Posições navegáveis.
+- Estado dinâmico das portas.
+- Geometria de oclusão.
+- Contratos de percepção disponíveis.
+- Eventos emitidos pelo jogador.
+- Condições atuais de vitória e encerramento.
+- Ciclo de vida da cena.
+- Formato e organização do spritesheet do Vigia.
+
+Executar a suíte de testes existente e registrar o baseline real.
+
+Caso o baseline seja diferente de 64 testes aprovados, documentar a divergência antes de continuar.
+
+## 5. Fase B — Correção BUG-IMP04-002
+
+### 5.1. Comportamento observado
+
+O posicionamento da iluminação foi corrigido na IMP-04.1.
+
+Entretanto, durante a validação manual, foi observado que a lanterna apresenta direcionamento incorreto: quando o jogador está direcionado para determinado lado, o feixe pode aparecer em outro.
+
+Investigar a causa raiz sem presumir antecipadamente que seja uma simples inversão de eixo.
+
+### 5.2. Investigação obrigatória
+
+Verificar:
+
+- Convenção angular utilizada pelo Phaser.
+- Direção positiva dos eixos X e Y.
+- Ordem dos argumentos de Math.atan2.
+- Ordem das coordenadas de origem e destino.
+- Conversão entre graus e radianos.
+- Possíveis inversões de sinal.
+- Rotação do cone de iluminação.
+- Direção dos sprites.
+- Uso de flipX.
+- Offsets da mão e do emissor.
+- Coordenadas de mundo do mouse.
+- Transformações de câmera.
+- Atualização da mira durante movimento e scroll.
+- Possível duplicação da rotação ou transformação angular.
+
+Preservar a correção anterior de lightBufferRT.setOrigin(0, 0).
+
+### 5.3. Contrato de direcionamento
+
+O mouse continuará sendo a fonte autoritativa da direção da lanterna.
+
+Considerando coordenadas de mundo:
+
+```typescript
+const deltaX = pointerWorld.x - emitterOrigin.x;
+const deltaY = pointerWorld.y - emitterOrigin.y;
+
+const aimAngle = Math.atan2(deltaY, deltaX);
+```
+
+Utilizar esse contrato conceitual, adaptando-o à arquitetura existente.
+
+Não adicionar compensações arbitrárias de 90° ou 180° sem comprovação da causa.
+
+O vetor central do feixe deverá apontar para o mouse.
+
+A direção de caminhada do personagem não deverá inverter indevidamente o feixe.
+
+Quando o mouse coincidir com a origem do emissor, preservar a última direção válida.
+
+Caso o spritesheet não permita uma representação visual perfeita da orientação da mão em todos os ângulos, utilizar a solução de ancoragem existente, documentando a limitação, sem redesenhar os assets.
+
+### 5.4. Validação angular
+
+Garantir:
+
+| Mouse relativo ao emissor | Direção esperada |
+|---|---|
+| Direita | 0° |
+| Abaixo | 90° |
+| Esquerda | 180° ou -180° |
+| Acima | -90° |
+| Diagonais | Ângulo correspondente |
+
+Testar:
+
+- Lucas e Laura.
+- Quatro direções cardinais.
+- Quatro diagonais.
+- Movimento simultâneo.
+- Câmera em movimento.
+- Mouse parado enquanto o personagem caminha.
+- Zoom e scroll.
+- Limites do mapa.
+- Redimensionamento da janela.
+- Oclusão por paredes e portas.
+
+Preservar alcance, abertura, intensidade, bateria e iluminação ambiental.
+
+Somente após corrigir o contrato de direcionamento, iniciar a integração da percepção luminosa do Vigia.
+
+## 6. Fase C — Planejamento da arquitetura do Vigia
+
+Elaborar um plano de implementação baseado nas responsabilidades existentes.
+
+Estrutura conceitual sugerida:
+
+```text
+src/game/
+├── entities/
+│   ├── Player.ts
+│   └── Vigia.ts
+├── systems/
+│   └── vigia/
+│       ├── VigiaController.ts
+│       ├── VigiaStateMachine.ts
+│       ├── VigiaPerceptionSystem.ts
+│       ├── VigiaNavigationSystem.ts
+│       ├── VigiaAggressionSystem.ts
+│       └── vigiaTypes.ts
+└── config/
+    └── vigiaConfig.ts
+```
+
+Essa estrutura é uma referência, não uma exigência de criação literal.
+
+Adaptar os nomes e diretórios às convenções existentes. Não duplicar sistemas que já possuem as responsabilidades necessárias.
+
+Separar:
+
+- Entidade visual e física.
+- Decisões comportamentais.
+- Percepção.
+- Navegação.
+- Configuração e balanceamento.
+- Integração com a sessão da partida.
+
+O React não deverá controlar diretamente a movimentação ou a inteligência artificial do inimigo.
+
+## 7. Integração visual do Vigia
+
+Utilizar exclusivamente o spritesheet oficial do Vigia já disponível no projeto.
+
+Validar:
+
+- Dimensões reais do spritesheet.
+- Frames disponíveis.
+- Ordem das direções.
+- Transparência.
+- Alinhamento dos pés.
+- Escala visual.
+- Origem do sprite.
+- Profundidade.
+- Collider físico.
+
+O Vigia deverá apresentar:
+
+- Aparência sombria.
+- Silhueta humanoide.
+- Altura visual superior à dos estudantes.
+- Olhos luminosos, conforme o asset oficial.
+- Movimentação animada.
+- Orientação coerente com a direção de deslocamento.
+
+Implementar, conforme os frames disponíveis:
+
+- Idle.
+- Caminhada para baixo.
+- Caminhada para cima.
+- Caminhada para esquerda.
+- Caminhada para direita.
+- Perseguição utilizando os frames disponíveis com velocidade de animação apropriada.
+
+Não inventar frames inexistentes.
+
+O Vigia deverá respeitar a composição de profundidade do cenário, evitando aparecer indevidamente sobre paredes ou móveis.
+
+Não adicionar um círculo luminoso permanente ao redor do Vigia.
+
+Sua presença deverá ser perceptível de maneira coerente com a iluminação existente, preservando a atmosfera de terror.
+
+## 8. Spawn inicial
+
+O Vigia não deverá surgir ao lado do jogador.
+
+Selecionar uma posição inicial:
+
+- Navegável.
+- Fora da Sala de Aula 01.
+- Fora de paredes e móveis.
+- Distante do spawn do jogador.
+- Compatível com as rotas de patrulhamento.
+- Alcançável pelo sistema A*.
+
+Preferencialmente, utilizar uma região distante dos corredores ou do pátio, conforme a geometria real do mapa.
+
+Não utilizar coordenadas arbitrárias sem validação.
+
+Implementar proteção inicial de aproximadamente 10 segundos, configurável.
+
+Durante esse período:
+
+- O jogador poderá explorar.
+- O Vigia poderá iniciar sua patrulha.
+- A captura deverá permanecer desabilitada.
+
+Não utilizar teletransporte para aproximar o inimigo do jogador.
+
+## 9. Finite State Machine
+
+Implementar os seguintes estados:
+
+```typescript
+type VigiaState =
+  | 'PATROL'
+  | 'INVESTIGATE'
+  | 'CHASE'
+  | 'SEARCH'
+  | 'CAPTURE';
+```
+
+Adaptar ao padrão de tipagem existente.
+
+### 9.1. PATROL
+
+Estado padrão.
+
+O Vigia deverá:
+
+- Percorrer pontos de patrulhamento válidos.
+- Utilizar A* para navegar.
+- Alternar entre corredores e áreas comuns.
+- Respeitar paredes e portas.
+- Realizar pequenas pausas configuráveis.
+- Alterar sua orientação durante a movimentação.
+- Verificar estímulos visuais, auditivos e luminosos.
+
+Os pontos de patrulha deverão ser validados contra a grade de navegação.
+
+Não obrigar o Vigia a percorrer salas inacessíveis.
+
+### 9.2. INVESTIGATE
+
+Ativado quando houver um estímulo relevante sem confirmação visual direta do jogador.
+
+Exemplos:
+
+- Corrida.
+- Interação ruidosa com portas.
+- Estímulo luminoso válido.
+- Restauração da energia.
+- Outros eventos já existentes e tecnicamente apropriados.
+
+O Vigia deverá:
+
+- Registrar a posição do estímulo.
+- Navegar até essa posição ou até o ponto navegável mais próximo.
+- Investigar a região.
+- Retornar à patrulha se não detectar o jogador.
+- Transicionar para CHASE caso confirme visualmente sua presença.
+
+Não utilizar a posição atual do jogador como destino quando houver apenas um ruído anterior.
+
+### 9.3. CHASE
+
+Ativado quando o Vigia detectar visualmente o jogador de maneira válida.
+
+Durante a perseguição:
+
+- Aumentar a velocidade.
+- Atualizar a última posição conhecida.
+- Utilizar navegação direta somente quando o trajeto estiver livre.
+- Utilizar A* quando houver obstáculos.
+- Recalcular caminhos de maneira controlada.
+- Respeitar colisões.
+- Interagir com portas conforme as regras estabelecidas.
+- Verificar condições de captura.
+
+Quando perder contato visual, navegar até a última posição conhecida e iniciar SEARCH.
+
+Não permitir rastreamento permanente através de paredes.
+
+### 9.4. SEARCH
+
+Após perder contato com o jogador:
+
+- Investigar a última posição conhecida.
+- Verificar pontos próximos navegáveis.
+- Procurar durante um intervalo configurável.
+- Considerar esconderijos conforme as regras de percepção.
+- Retornar à patrulha caso não encontre o jogador.
+- Retomar CHASE caso o detecte novamente.
+
+O tempo inicial sugerido de busca é de 5 segundos, contado a partir da chegada à região investigada.
+
+### 9.5. CAPTURE
+
+Estado terminal do comportamento do Vigia.
+
+Ativado somente quando todas as condições válidas de captura forem atendidas.
+
+Deverá:
+
+- Encerrar a perseguição.
+- Bloquear a movimentação do jogador.
+- Encerrar a simulação ativa.
+- Registrar o motivo da derrota.
+- Acionar o fluxo de Game Over uma única vez.
+
+## 10. Sistema de percepção visual
+
+Implementar percepção baseada em:
+
+- Distância.
+- Campo de visão.
+- Orientação do Vigia.
+- Linha de visão.
+- Oclusão.
+- Estado de iluminação.
+- Estado de ocultação do jogador.
+
+Parâmetros iniciais sugeridos:
+
+- Alcance visual: 180 px.
+- Campo de visão: 100°.
+- Frequência de avaliação: 10 Hz.
+
+O campo de visão de 100° representa a abertura total, ou seja, aproximadamente 50° para cada lado da direção central.
+
+A detecção deverá considerar a geometria real do mapa.
+
+Paredes, portas fechadas e obstáculos opacos deverão bloquear a linha de visão.
+
+Portas abertas deverão permitir a visão quando a geometria estiver livre.
+
+Não utilizar apenas a distância euclidiana para determinar a detecção.
+
+Não permitir visão através de paredes.
+
+Considerar um pequeno intervalo configurável de confirmação visual, evitando perseguições instantâneas por contatos visuais transitórios.
+
+Preservar a última orientação válida quando o Vigia estiver parado.
+
+## 11. Sistema de percepção auditiva
+
+Integrar os eventos de gameplay existentes.
+
+O Vigia deverá reagir a estímulos com diferentes intensidades.
+
+Valores iniciais sugeridos:
+
+| Estímulo | Alcance inicial |
+|---|---:|
+| Caminhada | 45 px |
+| Corrida | 180 px |
+| Interação ruidosa com porta | 100 px |
+| Restauração da energia | Estímulo especial |
+
+O alcance deverá ser configurável.
+
+Aplicar atenuação auditiva quando houver obstáculos ou paredes, utilizando uma solução simples e compatível com a arquitetura existente.
+
+Evitar simulação acústica excessivamente complexa.
+
+Não emitir eventos de ruído a cada frame.
+
+Utilizar intervalos ou eventos discretos para evitar sobrecarga e reinicialização contínua da investigação.
+
+A percepção auditiva deverá indicar a origem do ruído, não revelar permanentemente a posição do jogador.
+
+## 12. Percepção da lanterna
+
+Integrar o sistema corrigido na seção BUG-IMP04-002.
+
+O Vigia poderá perceber o feixe da lanterna quando:
+
+- A lanterna estiver ligada.
+- Houver bateria disponível.
+- O feixe estiver corretamente direcionado.
+- O estímulo estiver dentro de seu alcance.
+- Não houver oclusão incompatível com a propagação da luz.
+
+Utilizar os dados geométricos e contratos existentes da iluminação.
+
+Não utilizar a intensidade visual de pixels renderizados como fonte autoritativa da lógica.
+
+Não implementar leitura contínua de pixels da RenderTexture.
+
+Não permitir percepção luminosa através de paredes.
+
+A percepção da lanterna poderá iniciar INVESTIGATE.
+
+A transição para CHASE deverá depender de confirmação válida do jogador.
+
+A lanterna não deverá funcionar como arma, causar dano, paralisar ou destruir o Vigia.
+
+## 13. Navegação e pathfinding
+
+Reutilizar a implementação A* existente.
+
+Garantir:
+
+- Navegação em regiões válidas.
+- Respeito às paredes.
+- Respeito aos móveis.
+- Respeito às portas.
+- Respeito aos limites do mapa.
+- Compatibilidade entre collider físico e grade navegável.
+- Ausência de teletransporte.
+- Ausência de passagem por cantos sólidos.
+- Ausência de atravessamento de paredes em diagonais.
+
+Não calcular um novo caminho a cada frame.
+
+Utilizar intervalo inicial de recálculo entre 300 e 500 ms durante perseguição, ajustável conforme desempenho.
+
+Recalcular antecipadamente quando:
+
+- O caminho se tornar inválido.
+- Uma porta modificar a conectividade.
+- O destino mudar significativamente.
+- O Vigia ficar bloqueado.
+
+Implementar tratamento para:
+
+- Destino inacessível.
+- Caminho vazio.
+- Posição fora da grade.
+- Mudança dinâmica de portas.
+- Bloqueio por obstáculos.
+- Vigia preso em um canto.
+
+Se não houver caminho válido, o Vigia deverá permanecer em uma posição segura, investigar outra rota ou retornar à patrulha.
+
+Nunca resolver problemas de navegação desativando colisões.
+
+## 14. Interação com portas
+
+O Vigia deverá respeitar as mesmas restrições físicas do mapa.
+
+Regras iniciais propostas:
+
+- Porta aberta: passagem permitida.
+- Porta comum fechada e destrancada: poderá abrir mediante interação válida.
+- Porta trancada: passagem bloqueada.
+- Porta dependente de energia: respeitar seu estado.
+- Portão principal: preservar as regras existentes.
+
+O Vigia não deverá possuir acesso privilegiado às chaves do jogador.
+
+Não permitir que ele:
+
+- Colete itens.
+- Consuma chaves.
+- Desbloqueie a diretoria sem autorização.
+- Restaure a energia.
+- Abra o portão principal indevidamente.
+- Modifique objetivos do jogador.
+
+Ao abrir uma porta comum, atualizar a navegação e a geometria de oclusão por meio dos contratos existentes.
+
+Não fechar automaticamente portas de maneira que possa tornar os objetivos impossíveis.
+
+## 15. Integração com esconderijos
+
+Reutilizar o HidingSystem existente.
+
+### Cenário A — Jogador se esconde sem ser observado
+
+Se o Vigia não tiver confirmação da entrada do jogador no esconderijo:
+
+- Não revelar automaticamente sua localização.
+- Permitir que o jogador permaneça oculto.
+- Permitir que o Vigia investigue a região.
+- Retornar à patrulha caso não encontre evidências válidas.
+
+### Cenário B — Jogador se esconde enquanto observado
+
+Se o Vigia observar validamente a entrada:
+
+- Registrar o esconderijo conhecido.
+- Navegar até sua posição de interação.
+- Investigar o esconderijo.
+- Permitir captura mediante proximidade e confirmação válida.
+
+Utilizar um pequeno intervalo de inspeção configurável, evitando derrota instantânea ao pressionar a tecla de ocultação.
+
+### Cenário C — Jogador sai do esconderijo
+
+Ao sair:
+
+- Restaurar as regras normais de percepção.
+- Permitir nova detecção.
+- Preservar os estados de inventário e bateria.
+
+O Vigia não deverá receber acesso irrestrito à posição do jogador oculto.
+
+A ocultação também não deverá conceder invulnerabilidade absoluta quando a entrada tiver sido observada.
+
+## 16. Agressividade progressiva
+
+Implementar progressão comportamental baseada nos objetivos existentes.
+
+### Nível 1 — Patrulhamento inicial
+
+- Velocidade de patrulha reduzida.
+- Percepção padrão.
+- Investigação de ruídos.
+- Pressão inicial moderada.
+
+### Nível 2 — Alerta
+
+Ativado após progresso relevante nos objetivos principais.
+
+Exemplos:
+
+- Desbloqueio da diretoria.
+- Coleta da chave do portão.
+- Coleta do fusível.
+
+Definir o gatilho exato utilizando os eventos existentes, evitando múltiplos aumentos acidentais.
+
+Comportamento:
+
+- Patrulhamento mais ativo.
+- Pequeno aumento da percepção.
+- Investigação mais frequente.
+
+### Nível 3 — Perseguição final
+
+Ativado após a restauração da energia.
+
+Comportamento:
+
+- Aumento da velocidade de perseguição.
+- Maior pressão sobre o jogador.
+- Busca mais persistente.
+- Maior sensibilidade a estímulos válidos.
+
+A agressividade deverá ser monotônica durante a partida, salvo regra explicitamente documentada.
+
+O aumento de agressividade não deverá revelar magicamente a posição do jogador.
+
+Não utilizar teletransporte ou spawn surpresa junto ao jogador.
+
+## 17. Balanceamento inicial
+
+Utilizar os seguintes valores como referência:
+
+| Parâmetro | Valor sugerido |
+|---|---:|
+| Patrulha | 75 px/s |
+| Investigação | 100 px/s |
+| Perseguição inicial | 150 px/s |
+| Perseguição final | 175 px/s |
+| Campo de visão | 100° |
+| Alcance visual | 180 px |
+| Busca inicial | 5 s |
+| Proteção inicial | 10 s |
+| Frequência de percepção | 10 Hz |
+| Recálculo de caminho | 300–500 ms |
+
+Antes de consolidar esses valores, comparar com as velocidades reais do jogador.
+
+Garantir que:
+
+- O Vigia possa alcançar um jogador que apenas caminha durante uma perseguição prolongada.
+- O jogador consiga criar distância utilizando corrida.
+- A stamina continue sendo relevante.
+- O jogador consiga utilizar obstáculos e esconderijos para escapar.
+- A partida permaneça compatível com a duração pretendida de aproximadamente 3 a 5 minutos.
+
+Centralizar os parâmetros de balanceamento.
+
+Não espalhar números mágicos pelos sistemas.
+
+Documentar qualquer alteração em relação aos valores sugeridos e sua justificativa.
+
+## 18. Captura do jogador
+
+A captura deverá depender de:
+
+- Partida ativa.
+- Proteção inicial encerrada.
+- Proximidade física válida.
+- Ausência de parede ou porta bloqueando o contato.
+- Estado de ocultação compatível com captura.
+- Ausência de vitória ou derrota anterior.
+
+Utilizar os colliders físicos reais ou uma distância de captura coerente com suas dimensões.
+
+Não permitir captura baseada exclusivamente na sobreposição visual de sprites.
+
+Não permitir captura através de paredes.
+
+Não permitir captura durante pausa.
+
+Não permitir captura após vitória.
+
+Não permitir múltiplas emissões do evento de derrota.
+
+Integrar a captura ao GameSessionManager como fonte autoritativa do estado terminal da partida.
+
+## 19. Tela de Game Over
+
+Utilizar o asset oficial:
+
+`game-over-background.png`
+
+Integrar ao fluxo existente React/Phaser.
+
+Ao ser capturado:
+
+1. Interromper a simulação.
+2. Bloquear comandos de movimentação.
+3. Interromper o cronômetro.
+4. Interromper o consumo de stamina e bateria.
+5. Encerrar os cálculos de IA.
+6. Aplicar uma transição breve de derrota.
+7. Exibir a tela de Game Over.
+
+A tela deverá possuir controles funcionais:
+
+- Tentar novamente.
+- Voltar ao menu principal.
+
+Preservar o estilo visual existente.
+
+Caso o asset possua textos ou botões incorporados à imagem, posicionar os controles reais de maneira coerente com a composição, garantindo navegação por teclado e mouse.
+
+Não utilizar apenas botões desenhados sem interação.
+
+Não adicionar ranking.
+
+Não implementar violência gráfica ou novos efeitos sonoros complexos nesta etapa.
+
+## 20. Reinício e ciclo de vida
+
+Ao reiniciar a partida, restaurar:
+
+- Personagem selecionado.
+- Posição inicial do jogador.
+- Posição inicial do Vigia.
+- Estado PATROL.
+- Nível inicial de agressividade.
+- Proteção inicial.
+- Inventário.
+- Itens coletáveis.
+- Bateria.
+- Stamina.
+- Portas.
+- Energia.
+- Objetivos.
+- Esconderijos.
+- Cronômetro.
+- Estado da lanterna.
+- Estado terminal da sessão.
+
+Eliminar:
+
+- Timers antigos.
+- Listeners duplicados.
+- Eventos pendentes.
+- Caminhos antigos.
+- Estímulos auditivos antigos.
+- Últimas posições conhecidas.
+- Instâncias duplicadas do Vigia.
+- Colliders órfãos.
+
+Ao retornar ao menu, destruir ou desativar corretamente os recursos da partida conforme a arquitetura existente.
+
+Garantir compatibilidade com React StrictMode.
+
+## 21. Integração com pausa e vitória
+
+Durante a pausa:
+
+- Congelar o Vigia.
+- Congelar movimentação e física.
+- Suspender percepção.
+- Suspender recálculo de caminhos.
+- Suspender timers comportamentais.
+- Suspender proteção inicial e tempo de busca.
+
+Ao retomar:
+
+- Restaurar o estado anterior.
+- Evitar saltos temporais.
+- Evitar processamento acumulado de eventos inválidos.
+
+Ao vencer:
+
+- Encerrar a inteligência artificial.
+- Impedir captura posterior.
+- Preservar a tela de vitória existente.
+
+Caso vitória e captura sejam solicitadas no mesmo ciclo de atualização, estabelecer uma resolução determinística, preservando o primeiro estado terminal validamente confirmado.
+
+Documentar a regra utilizada.
+
+## 22. Diagnóstico em desenvolvimento
+
+Preservar os atalhos existentes F2, F3, F4 e F6.
+
+Adicionar F7, caso esteja disponível, para diagnóstico do Vigia.
+
+O modo de diagnóstico deverá exibir:
+
+- Estado atual da FSM.
+- Nível de agressividade.
+- Posição do Vigia.
+- Collider.
+- Campo de visão.
+- Alcance visual.
+- Alcance auditivo.
+- Direção atual.
+- Linha de visão.
+- Caminho A* atual.
+- Próximo waypoint.
+- Última posição conhecida.
+- Último estímulo percebido.
+- Tempo de busca.
+- Proteção inicial.
+- Motivo da última transição.
+
+Disponibilizar exclusivamente em ambiente de desenvolvimento.
+
+Não revelar essas informações ao jogador na versão de produção.
+
+## 23. Desempenho
+
+Considerar que o jogo será executado em computadores de laboratório escolar.
+
+Evitar:
+
+- Pathfinding a cada frame.
+- Raycasting desnecessário.
+- Alocações excessivas no update.
+- Criação contínua de objetos Phaser.
+- Listeners duplicados.
+- Leitura de pixels da GPU.
+- Timers independentes que ignorem a pausa.
+- Atualizações React a cada frame.
+
+Reutilizar estruturas existentes quando apropriado.
+
+Manter a IA independente da taxa de renderização.
+
+O comportamento não deverá variar significativamente entre 30 FPS e 60 FPS.
+
+Não declarar desempenho aprovado sem medições reais.
+
+## 24. Testes automatizados obrigatórios
+
+Preservar os 64 testes anteriores, salvo atualizações justificadas.
+
+Adicionar testes de regressão para os seguintes grupos.
+
+### A — Lanterna
+
+- Direção direita.
+- Direção esquerda.
+- Direção superior.
+- Direção inferior.
+- Direções diagonais.
+- Mouse coincidente com o emissor.
+- Câmera com scroll.
+- Câmera com zoom.
+- Movimentação do personagem com mouse parado.
+- Compatibilidade com Lucas e Laura.
+
+### B — FSM
+
+- Estado inicial PATROL.
+- PATROL → INVESTIGATE.
+- PATROL → CHASE.
+- INVESTIGATE → CHASE.
+- INVESTIGATE → PATROL.
+- CHASE → SEARCH.
+- SEARCH → CHASE.
+- SEARCH → PATROL.
+- Transição válida para CAPTURE.
+- Estado terminal não reversível durante a mesma partida.
+
+### C — Percepção
+
+- Jogador dentro do campo de visão.
+- Jogador fora do campo de visão.
+- Jogador fora do alcance.
+- Parede bloqueando visão.
+- Porta fechada bloqueando visão.
+- Porta aberta permitindo visão.
+- Ruído de caminhada.
+- Ruído de corrida.
+- Atenuação de ruído.
+- Estímulo luminoso válido.
+- Lanterna desligada.
+- Feixe bloqueado por parede.
+- Ausência de rastreamento onisciente.
+
+### D — Navegação
+
+- Spawn navegável.
+- Waypoints válidos.
+- Caminho contornando paredes.
+- Destino inacessível.
+- Caminho vazio.
+- Mudança de estado de porta.
+- Bloqueio de porta trancada.
+- Ausência de passagem diagonal por cantos sólidos.
+- Controle da frequência de recálculo.
+
+### E — Esconderijos
+
+- Jogador oculto sem observação.
+- Entrada observada.
+- Investigação de esconderijo conhecido.
+- Saída do esconderijo.
+- Ausência de captura indevida através de paredes.
+
+### F — Progressão
+
+- Agressividade inicial.
+- Aumento após objetivos relevantes.
+- Aumento após restauração de energia.
+- Ausência de aumentos duplicados.
+- Reset da agressividade após reinício.
+
+### G — Captura e ciclo de vida
+
+- Captura válida.
+- Captura bloqueada durante proteção inicial.
+- Captura bloqueada por parede.
+- Captura bloqueada durante pausa.
+- Captura bloqueada após vitória.
+- Emissão única do evento de derrota.
+- Reinício da partida.
+- Descarte de timers e listeners.
+- Ausência de instâncias duplicadas.
+
+Os testes deverão verificar comportamento real e resultados esperados, não apenas a existência de arquivos ou funções.
+
+Não utilizar mocks excessivos que eliminem justamente o comportamento sob teste.
+
+## 25. Validação manual no navegador
+
+Executar os cenários abaixo quando o ambiente permitir.
+
+| ID | Cenário |
+|---|---|
+| CT-05-01 | Lanterna direcionada corretamente em 360° |
+| CT-05-02 | Lanterna correta durante movimentação |
+| CT-05-03 | Spawn válido do Vigia |
+| CT-05-04 | Animações direcionais do Vigia |
+| CT-05-05 | Patrulhamento autônomo |
+| CT-05-06 | Vigia não atravessa paredes |
+| CT-05-07 | Vigia não atravessa móveis |
+| CT-05-08 | Investigação de ruído de corrida |
+| CT-05-09 | Detecção visual do jogador |
+| CT-05-10 | Parede bloqueando detecção |
+| CT-05-11 | Percepção válida da lanterna |
+| CT-05-12 | Início de perseguição |
+| CT-05-13 | Fuga utilizando obstáculos |
+| CT-05-14 | Busca após perda de contato |
+| CT-05-15 | Retorno à patrulha |
+| CT-05-16 | Porta comum destrancada |
+| CT-05-17 | Porta trancada |
+| CT-05-18 | Esconderijo sem observação |
+| CT-05-19 | Esconderijo com entrada observada |
+| CT-05-20 | Agressividade após objetivos |
+| CT-05-21 | Agressividade após energia restaurada |
+| CT-05-22 | Captura válida |
+| CT-05-23 | Tela de Game Over |
+| CT-05-24 | Botão Tentar novamente |
+| CT-05-25 | Retorno ao menu |
+| CT-05-26 | Pausa durante perseguição |
+| CT-05-27 | Vitória com Vigia ativo |
+| CT-05-28 | Partida completa com Lucas |
+| CT-05-29 | Partida completa com Laura |
+| CT-05-30 | Reiniciar três partidas consecutivas |
+| CT-05-31 | Diagnóstico F7 |
+| CT-05-32 | Avaliação de desempenho |
+
+Caso não exista navegador disponível, registrar explicitamente os cenários como NÃO VERIFICADOS.
+
+Não afirmar que os testes visuais foram aprovados apenas porque o build foi concluído.
+
+## 26. Critérios de aceitação
+
+- CA-05-01: causa raiz do direcionamento da lanterna documentada.
+- CA-05-02: feixe corretamente direcionado.
+- CA-05-03: hotfix anterior preservado.
+- CA-05-04: spritesheet oficial do Vigia integrado.
+- CA-05-05: spawn válido.
+- CA-05-06: animações direcionais funcionais.
+- CA-05-07: FSM implementada.
+- CA-05-08: patrulhamento funcional.
+- CA-05-09: percepção visual funcional.
+- CA-05-10: percepção auditiva funcional.
+- CA-05-11: percepção luminosa funcional.
+- CA-05-12: perseguição funcional.
+- CA-05-13: busca funcional.
+- CA-05-14: retorno à patrulha.
+- CA-05-15: navegação A* reutilizada.
+- CA-05-16: colisões preservadas.
+- CA-05-17: portas respeitadas.
+- CA-05-18: esconderijos integrados.
+- CA-05-19: ausência de comportamento onisciente.
+- CA-05-20: agressividade progressiva.
+- CA-05-21: proteção inicial.
+- CA-05-22: captura válida.
+- CA-05-23: Game Over funcional.
+- CA-05-24: reinício seguro.
+- CA-05-25: retorno ao menu funcional.
+- CA-05-26: pausa integrada à IA.
+- CA-05-27: vitória preservada.
+- CA-05-28: ausência de eventos terminais duplicados.
+- CA-05-29: diagnóstico DEV disponível.
+- CA-05-30: testes anteriores preservados.
+- CA-05-31: novos testes aprovados.
+- CA-05-32: TypeScript sem erros.
+- CA-05-33: ESLint sem erros ou avisos.
+- CA-05-34: build aprovado.
+- CA-05-35: validação funcional no navegador.
+- CA-05-36: desempenho avaliado.
+
+Classificar cada critério como:
+
+- APROVADO.
+- PARCIALMENTE APROVADO.
+- REPROVADO.
+- NÃO VERIFICADO.
+
+Apresentar evidências para cada classificação.
+
+## 27. Documentação obrigatória
+
+Criar:
+
+- docs/VIGIA-AI-SYSTEM.md
+- docs/IMP-05-REPORT.md
+
+Atualizar, conforme necessário:
+
+- docs/GAME-SPEC.md
+- docs/ARCHITECTURE.md
+- docs/IMPLEMENTATION-ROADMAP.md
+- docs/LIGHTING-SYSTEM.md
+
+A documentação do Vigia deverá conter:
+
+- Arquitetura.
+- Responsabilidades.
+- Estados e transições.
+- Regras de percepção.
+- Navegação.
+- Regras de portas.
+- Regras de esconderijos.
+- Progressão de agressividade.
+- Balanceamento.
+- Captura.
+- Integração com a sessão.
+- Ciclo de vida.
+- Diagnóstico.
+- Limitações conhecidas.
+
+## 28. Relatório final
+
+O relatório IMP-05 deverá apresentar:
+
+1. Baseline encontrado.
+2. Diagnóstico do BUG-IMP04-002.
+3. Causa raiz do direcionamento incorreto.
+4. Correção aplicada.
+5. Arquitetura implementada para o Vigia.
+6. Arquivos criados.
+7. Arquivos modificados.
+8. Coordenadas do spawn.
+9. Pontos de patrulhamento.
+10. Dimensões e escala do Vigia.
+11. Frames e animações utilizadas.
+12. Parâmetros finais de balanceamento.
+13. Estados e transições implementados.
+14. Integração com portas e esconderijos.
+15. Integração com a lanterna.
+16. Condições de captura.
+17. Fluxo de Game Over.
+18. Testes anteriores.
+19. Novos testes.
+20. Resultado final da suíte.
+21. Resultado de TypeScript.
+22. Resultado de ESLint.
+23. Resultado do build.
+24. Critérios de aceitação.
+25. Cenários manuais executados.
+26. Evidências de desempenho, quando disponíveis.
+27. Riscos e limitações.
+28. Pendências para a próxima etapa.
+
+Executar as verificações finais utilizando os scripts reais do projeto.
+
+Não omitir falhas.
+
+Não declarar funcionalidades concluídas sem evidências.
+
+Ao finalizar a IMP-05, interromper a implementação e aguardar autorização explícita para iniciar a IMP-06.
+
+**Não iniciar a próxima etapa automaticamente.**

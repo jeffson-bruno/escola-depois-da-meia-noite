@@ -1,0 +1,1077 @@
+# PROMPT-02 — SELEÇÃO DE PERSONAGENS, MOVIMENTAÇÃO E ANIMAÇÕES
+
+## 1. CONTEXTO
+
+Estamos dando continuidade ao desenvolvimento do jogo **A Escola Depois da Meia-Noite**, destinado à Feira das Profissões do CETI Miguel Arcoverde, curso Técnico em Desenvolvimento de Sistemas, Turma 3º Ano B.
+
+A etapa IMP-01 estabeleceu a fundação técnica do projeto.
+
+Resultados reportados:
+
+- React 19.
+- TypeScript 5.
+- Phaser 3.90.0.
+- Vite.
+- Tailwind CSS.
+- Arquitetura modular.
+- 16 arquivos PNG incorporados.
+- Spritesheets normalizados.
+- 6 itens coletáveis recortados.
+- 11 objetos interativos recortados.
+- 11 testes automatizados aprovados.
+- TypeScript aprovado.
+- ESLint aprovado.
+- Build aprovado.
+
+A IMP-01 foi parcialmente aprovada, com autorização para prosseguir mediante tratamento das pendências identificadas.
+
+Esta execução corresponde exclusivamente à **IMP-02 — Seleção de personagens, movimentação e animações**.
+
+---
+
+## 2. METODOLOGIA OBRIGATÓRIA
+
+Continue utilizando:
+
+- Spec Driven Development (SDD).
+- Research–Plan–Implement (RPI).
+- Desenvolvimento incremental.
+- Clean Code.
+- Testes automatizados.
+- Validação de regressão.
+
+Antes de modificar qualquer arquivo, leia:
+
+- docs/GAME-SPEC.md
+- docs/ARCHITECTURE.md
+- docs/ASSET-MANIFEST.md
+- docs/IMPLEMENTATION-ROADMAP.md
+- docs/IMP-01-REPORT.md
+- README.md
+
+Inspecione o código existente.
+
+Não recrie o projeto.
+
+Não substitua a arquitetura estabelecida sem justificativa técnica.
+
+Não remova funcionalidades implementadas na IMP-01.
+
+---
+
+## 3. IMP-02A — RESEARCH
+
+Realize uma inspeção técnica dos seguintes componentes:
+
+- src/App.tsx
+- src/game/PhaserHost.tsx
+- src/game/scenes/BootValidationScene.ts
+- src/game/config/phaserConfig.ts
+- src/game/config/assetManifest.ts
+- src/game/config/gameBalance.ts
+- src/game/types/
+- src/screens/MainMenu/
+- src/screens/PlayTransition/
+- src/game/managers/
+- scripts/normalize_assets.py
+- tests/
+
+Verifique:
+
+1. Como ocorre a navegação entre as telas.
+2. Como a instância do Phaser é criada.
+3. Como a instância é destruída.
+4. Como os assets são carregados.
+5. Como os estados React e Phaser poderão compartilhar informações.
+6. Como as configurações persistidas são utilizadas.
+7. Como as spritesheets foram normalizadas.
+8. Se os arquivos normalizados realmente existem.
+9. Se as dimensões registradas correspondem aos arquivos.
+10. Se a implementação atual apresenta riscos de duplicação de instâncias, eventos ou listeners.
+
+Execute os testes existentes antes de modificar o código, quando o ambiente permitir.
+
+Registre o baseline real.
+
+---
+
+## 4. IMP-02B — RESOLUÇÃO DAS PENDÊNCIAS DA IMP-01
+
+### PEND-01 — Logotipo institucional
+
+O arquivo school-logo.png está sendo fornecido nesta solicitação.
+
+Localize o arquivo anexado e organize-o em:
+
+```text
+public/assets/ui/school-logo.png
+```
+
+Verifique:
+
+- Formato real.
+- Dimensões.
+- Transparência.
+- Integridade.
+- Existência física.
+
+Atualize:
+
+- assetManifest.ts.
+- ASSET-MANIFEST.md.
+- Tela de Créditos.
+- Testes relacionados ao manifesto.
+
+O logotipo institucional deverá ser apresentado de forma independente na tela de Créditos.
+
+Não substitua o logotipo oficial do jogo no menu principal.
+
+Caso o arquivo continue indisponível, registre a limitação sem inventar sua existência.
+
+### PEND-02 — Validação do Phaser
+
+Verifique a execução real do Phaser no navegador, utilizando o preview da aplicação ou ferramentas de automação disponíveis.
+
+Valide:
+
+- Criação do Canvas.
+- Inicialização do motor.
+- Carregamento das texturas.
+- Ausência de erros de runtime.
+- Criação e destruição das cenas.
+- Ausência de duplicação do Canvas.
+- Ausência de erros ao navegar entre React e Phaser.
+
+Se não houver ferramentas de navegador disponíveis, registre a verificação como NÃO VERIFICADA.
+
+Não utilize o build como evidência suficiente de funcionamento em runtime.
+
+### PEND-03 — Validação dos spritesheets
+
+Verifique os seguintes arquivos:
+
+```text
+public/assets/characters/lucas/lucas-spritesheet-normalized.png
+public/assets/characters/laura/laura-spritesheet-normalized.png
+public/assets/characters/vigia/vigia-spritesheet-normalized.png
+```
+
+Confirme:
+
+| Personagem | Dimensão | Frame | Quantidade |
+|---|---|---|---|
+| Lucas | 256 × 256 | 64 × 64 | 16 |
+| Laura | 256 × 256 | 64 × 64 | 16 |
+| Vigia | 320 × 320 | 80 × 80 | 16 |
+
+Verifique a transparência efetiva e o alinhamento.
+
+Não utilize a ficha de referência dos personagens durante a partida.
+
+---
+
+## 5. IMP-02C — TELA DE SELEÇÃO DE PERSONAGENS
+
+Substitua a tela transitória de Jogar pela tela funcional de seleção de personagens.
+
+Utilize obrigatoriamente:
+
+```text
+public/assets/backgrounds/character-selection-background.png
+
+public/assets/characters/lucas/lucas-portrait.png
+
+public/assets/characters/laura/laura-portrait.png
+```
+
+### 5.1. Composição visual
+
+A tela deverá apresentar:
+
+- Background oficial da sala de aula.
+- Título: Escolha seu personagem.
+- Lucas posicionado à esquerda.
+- Laura posicionada à direita.
+- Nome de cada personagem.
+- Destaque visual do personagem selecionado.
+- Botão Confirmar.
+- Botão Voltar.
+
+Preserve a proporção dos retratos.
+
+Não corte desnecessariamente a cabeça, os pés ou os acessórios.
+
+Utilize a identidade visual estabelecida na IMP-01.
+
+Evite interfaces genéricas de dashboard.
+
+A tela deverá parecer parte de um jogo de terror e sobrevivência.
+
+### 5.2. Interações
+
+Permita selecionar os personagens por:
+
+- Clique do mouse.
+- Tecla A ou seta esquerda.
+- Tecla D ou seta direita.
+
+A tecla Enter deverá confirmar a seleção.
+
+A tecla Esc deverá retornar ao menu principal.
+
+O botão Confirmar deverá iniciar a introdução narrativa.
+
+O botão Voltar deverá retornar ao menu principal.
+
+Evite que um mesmo evento de teclado seja processado simultaneamente por múltiplos componentes.
+
+### 5.3. Regras da seleção
+
+Os personagens disponíveis são:
+
+```typescript
+type CharacterId = 'lucas' | 'laura';
+```
+
+Ambos deverão possuir as mesmas capacidades durante o MVP.
+
+A seleção deverá determinar efetivamente qual spritesheet será utilizado na partida.
+
+Não implemente uma seleção meramente visual.
+
+Não utilize sempre o mesmo sprite independentemente da escolha.
+
+Não adicione personagens não autorizados.
+
+---
+
+## 6. CATÁLOGO DE PERSONAGENS
+
+Crie um catálogo centralizado de personagens.
+
+Sugestão:
+
+```text
+src/game/config/characterCatalog.ts
+```
+
+Cada personagem deverá possuir:
+
+- Identificador.
+- Nome.
+- Descrição.
+- Chave do retrato.
+- Chave da textura.
+- Configuração dos frames.
+- Configuração das animações.
+
+Utilize o manifesto de assets existente como fonte dos caminhos.
+
+Evite duplicar caminhos e configurações.
+
+A estrutura deverá permitir adicionar novos personagens futuramente, sem introduzir abstrações excessivas nesta etapa.
+
+---
+
+## 7. IMP-02D — INTRODUÇÃO NARRATIVA
+
+Após confirmar o personagem, apresente uma introdução curta.
+
+Texto sugerido:
+
+**00:00 — CETI Miguel Arcoverde**
+
+Você acorda dentro de uma sala de aula.
+
+As luzes estão apagadas. A escola parece vazia.
+
+O portão principal está trancado.
+
+Então, você escuta passos no corredor.
+
+Você não está sozinho.
+
+Encontre uma maneira de escapar antes que O Vigia encontre você.
+
+A tela deverá apresentar:
+
+- Texto narrativo.
+- Identificação do horário.
+- Atmosfera de suspense.
+- Botão Continuar.
+- Botão Pular introdução.
+
+Não solicite novos assets.
+
+Reutilize os backgrounds existentes de forma coerente.
+
+A introdução deverá ser curta, considerando a rotatividade de jogadores durante a Feira das Profissões.
+
+Não utilize efeitos demorados que impeçam o usuário de iniciar a partida.
+
+---
+
+## 8. IMP-02E — INTEGRAÇÃO REACT E PHASER
+
+Implemente uma tela GameScreen responsável por hospedar o motor Phaser.
+
+Reutilize e evolua PhaserHost.tsx.
+
+A arquitetura deverá assegurar:
+
+- Uma única instância do Phaser por sessão de jogo.
+- Inicialização previsível.
+- Recebimento do personagem selecionado.
+- Recebimento das configurações do usuário.
+- Destruição da instância ao retornar ao menu.
+- Limpeza de eventos e listeners.
+- Ausência de loops duplicados.
+- Ausência de Canvas duplicado.
+
+Considere o comportamento do React StrictMode durante o desenvolvimento.
+
+Não recrie a instância do Phaser a cada renderização do componente React.
+
+Não utilize atualizações de estado React a cada frame da partida.
+
+O Phaser deverá controlar a simulação do jogo.
+
+O React deverá controlar as telas e interfaces externas ao motor.
+
+Utilize comunicação tipada entre as duas camadas.
+
+---
+
+## 9. CENAS DO PHASER
+
+Crie ou evolua as cenas necessárias.
+
+Estrutura sugerida:
+
+```text
+src/game/scenes/
+├── BootValidationScene.ts
+├── PreloadScene.ts
+└── SchoolScene.ts
+```
+
+### PreloadScene
+
+Responsável por:
+
+- Carregar os assets necessários.
+- Apresentar progresso de carregamento.
+- Carregar o mapa oficial.
+- Carregar os spritesheets normalizados.
+- Tratar erros de carregamento.
+- Encaminhar os dados da sessão para SchoolScene.
+
+### SchoolScene
+
+Responsável por:
+
+- Renderizar o mapa.
+- Criar o personagem selecionado.
+- Configurar a câmera.
+- Configurar os controles.
+- Atualizar a movimentação.
+- Atualizar as animações.
+- Aplicar limites básicos do mundo.
+- Disponibilizar uma cena funcional de desenvolvimento.
+
+A BootValidationScene poderá ser mantida para diagnóstico técnico.
+
+Não permita que a cena de diagnóstico interfira no fluxo normal do jogo.
+
+---
+
+## 10. IMP-02F — INTEGRAÇÃO INICIAL DO MAPA
+
+Utilize obrigatoriamente:
+
+```text
+public/assets/maps/school-map-01.png
+```
+
+Dimensão reportada na IMP-01:
+
+```text
+1672 × 941 pixels
+```
+
+Confirme essa dimensão antes da implementação.
+
+Renderize o mapa preservando sua proporção.
+
+Utilize um sistema consistente de coordenadas de mundo.
+
+Defina uma posição inicial provisória dentro de uma área visualmente livre da Sala de Aula 01.
+
+A posição deverá ser determinada pela inspeção da imagem real.
+
+Não invente coordenadas sem verificar o mapa.
+
+Nesta etapa:
+
+- Implemente os limites externos básicos do mundo.
+- Não implemente as colisões definitivas das paredes.
+- Não implemente todas as colisões dos móveis.
+- Não implemente portas interativas.
+- Não implemente navegação A*.
+- Não implemente objetivos.
+
+O cenário será utilizado como ambiente de validação da movimentação.
+
+Registre claramente que atravessar paredes internas é uma limitação temporária da IMP-02, a ser resolvida na IMP-03.
+
+Não apresente a cena como fase finalizada.
+
+---
+
+## 11. IMP-02G — ENTIDADE PLAYER
+
+Crie uma entidade responsável pelo personagem jogável.
+
+Sugestão:
+
+```text
+src/game/entities/Player.ts
+```
+
+Responsabilidades:
+
+- Criação do sprite.
+- Configuração do corpo físico.
+- Identificação do personagem.
+- Velocidade.
+- Direção.
+- Estado de movimentação.
+- Animações.
+- Posição.
+- Atualização da entidade.
+
+Utilize Phaser Arcade Physics.
+
+O corpo físico deverá representar adequadamente a região dos pés do personagem, preparando a implementação futura das colisões.
+
+Não utilize toda a dimensão transparente do spritesheet como corpo físico sem verificar sua adequação.
+
+A escala visual do personagem deverá ser coerente com o tamanho das carteiras, portas e corredores do mapa.
+
+Não presuma que a dimensão de 64 × 64 pixels do frame corresponde à altura visual efetiva do personagem.
+
+Ajuste a escala após inspeção visual.
+
+---
+
+## 12. SISTEMA DE MOVIMENTAÇÃO
+
+Implemente movimentação por teclado.
+
+| Tecla | Ação |
+|---|---|
+| W | Mover para cima |
+| A | Mover para esquerda |
+| S | Mover para baixo |
+| D | Mover para direita |
+| Setas direcionais | Movimentação alternativa |
+| Shift | Correr |
+| Esc | Pausar ou continuar |
+
+Utilize os valores centralizados em GAME_BALANCE.
+
+Valores iniciais:
+
+- Caminhada: 120 px/s.
+- Corrida: 190 px/s.
+
+Caso a escala real do mapa exija ajustes, documente a decisão.
+
+### Regras obrigatórias
+
+- A movimentação diagonal deverá ser normalizada.
+- O personagem não poderá ultrapassar os limites externos do mundo.
+- O personagem deverá parar quando nenhuma direção estiver pressionada.
+- Teclas opostas deverão cancelar o movimento naquele eixo.
+- A velocidade não deverá depender da taxa de FPS.
+- O personagem não deverá continuar andando após perder o foco da janela.
+- A página não deverá rolar ao utilizar as setas durante a partida.
+- A corrida somente deverá ocorrer quando houver movimentação.
+
+Nesta etapa, a corrida ainda não consumirá energia.
+
+O sistema de stamina será implementado na IMP-04.
+
+---
+
+## 13. SISTEMA DE DIREÇÕES
+
+Utilize uma representação tipada.
+
+```typescript
+type Direction = 'down' | 'up' | 'left' | 'right';
+```
+
+O personagem deverá manter a última direção válida quando parar.
+
+Durante movimentações diagonais, utilize uma regra consistente de prioridade entre os eixos, evitando alternância excessiva das animações.
+
+Não reinicie a animação a cada frame.
+
+Somente altere a animação quando houver mudança efetiva de direção ou estado.
+
+---
+
+## 14. IMP-02H — ANIMAÇÕES DOS PERSONAGENS
+
+Utilize os spritesheets normalizados.
+
+### Lucas
+
+```text
+lucas-spritesheet-normalized.png
+```
+
+### Laura
+
+```text
+laura-spritesheet-normalized.png
+```
+
+Configuração:
+
+```typescript
+{
+  frameWidth: 64,
+  frameHeight: 64
+}
+```
+
+Organização reportada:
+
+| Direção | Frames |
+|---|---|
+| Baixo | 0–3 |
+| Cima | 4–7 |
+| Esquerda | 8–11 |
+| Direita | 12–15 |
+
+Confirme visualmente a organização.
+
+Crie animações independentes para cada personagem.
+
+Exemplos de chaves:
+
+```text
+lucas-idle-down
+lucas-idle-up
+lucas-idle-left
+lucas-idle-right
+
+lucas-walk-down
+lucas-walk-up
+lucas-walk-left
+lucas-walk-right
+
+lucas-run-down
+lucas-run-up
+lucas-run-left
+lucas-run-right
+```
+
+Repita a organização para Laura.
+
+### Estados previstos
+
+- IDLE.
+- WALK.
+- RUN.
+
+### Configuração inicial
+
+| Estado | Frames por segundo |
+|---|---|
+| Idle | Frame estático |
+| Walk | 8 FPS |
+| Run | 12 FPS |
+
+A corrida poderá reutilizar os frames de caminhada, com velocidade de reprodução superior.
+
+O frame de repouso deverá ser selecionado após inspeção visual.
+
+Não presuma que o primeiro frame representa necessariamente uma posição neutra.
+
+### Validação visual obrigatória
+
+Verifique:
+
+- Direção correta.
+- Transparência.
+- Ausência de frames cortados.
+- Ausência de oscilação excessiva.
+- Ausência de deslocamento dos pés.
+- Ausência de mudanças bruscas de tamanho.
+- Ausência de resíduos de fundo.
+- Ausência de sprites duplicados dentro de uma célula.
+
+Não aplique espelhamento adicional em sprites que já foram corrigidos durante a normalização.
+
+---
+
+## 15. CÂMERA
+
+Implemente uma câmera que acompanhe o personagem.
+
+Requisitos:
+
+- Follow do personagem.
+- Limites compatíveis com o mapa.
+- Preservação da proporção.
+- Zoom adequado à escala do cenário.
+- Movimentação suave, sem prejudicar o controle.
+- Ausência de regiões vazias fora do mapa.
+
+A câmera deverá permitir que o jogador observe uma área suficiente ao seu redor.
+
+Não fixe arbitrariamente um zoom antes de verificar a escala visual.
+
+Caso a resolução do mundo seja menor que a área visível da câmera, centralize adequadamente o mapa e evite deslocamentos indevidos.
+
+Configure a renderização para preservar Pixel Art.
+
+Utilize, quando adequado:
+
+```typescript
+pixelArt: true
+```
+
+Evite filtros que provoquem borramento excessivo.
+
+---
+
+## 16. PAUSA BÁSICA
+
+Implemente uma pausa funcional utilizando Esc.
+
+Durante a pausa:
+
+- O personagem não poderá se movimentar.
+- A simulação deverá ser interrompida.
+- A interface de pausa deverá ser apresentada.
+
+A interface deverá possuir:
+
+- Continuar.
+- Reiniciar.
+- Menu principal.
+
+Reiniciar deverá:
+
+- Preservar o personagem selecionado.
+- Restaurar a posição inicial.
+- Restaurar o estado inicial da movimentação.
+- Não criar instâncias duplicadas do Phaser.
+
+Retornar ao menu deverá destruir corretamente a sessão de jogo.
+
+---
+
+## 17. MODO DE DEPURAÇÃO
+
+Implemente um modo de diagnóstico simples, habilitado exclusivamente em desenvolvimento.
+
+Sugestão: tecla F2.
+
+O modo poderá apresentar:
+
+- Identificador do personagem.
+- Posição X e Y.
+- Direção atual.
+- Estado de movimentação.
+- Velocidade atual.
+- Chave da animação.
+- FPS aproximado.
+- Dimensões do mundo.
+- Corpo físico.
+
+Essas informações não deverão aparecer por padrão durante a apresentação.
+
+O objetivo é facilitar a futura construção do mapa de colisões.
+
+Não adicione ferramentas de depuração excessivamente complexas.
+
+---
+
+## 18. FLUXO FUNCIONAL ESPERADO
+
+O fluxo deverá funcionar da seguinte forma:
+
+```text
+Menu Principal
+    |
+    +-- Jogar
+          |
+          +-- Seleção de personagem
+                |
+                +-- Lucas ou Laura
+                      |
+                      +-- Confirmar
+                            |
+                            +-- Introdução
+                                  |
+                                  +-- Continuar/Pular
+                                        |
+                                        +-- PreloadScene
+                                              |
+                                              +-- SchoolScene
+                                                    |
+                                                    +-- Movimentação
+                                                    +-- Animações
+                                                    +-- Corrida
+                                                    +-- Câmera
+                                                    +-- Pausa
+```
+
+O personagem selecionado deverá permanecer consistente durante todo o fluxo.
+
+---
+
+## 19. TESTES AUTOMATIZADOS
+
+Preserve os 11 testes existentes ou justifique tecnicamente eventuais alterações necessárias.
+
+Adicione testes para as novas regras.
+
+Priorize:
+
+1. Catálogo contém Lucas e Laura.
+2. Identificadores dos personagens são únicos.
+3. Cada personagem utiliza seu retrato correto.
+4. Cada personagem utiliza seu spritesheet correto.
+5. Configuração de frames é válida.
+6. Mapeamento das quatro direções é válido.
+7. Movimentação sem entrada resulta em velocidade zero.
+8. Movimentação horizontal possui velocidade correta.
+9. Movimentação vertical possui velocidade correta.
+10. Movimentação diagonal é normalizada.
+11. Teclas opostas cancelam o movimento.
+12. Corrida utiliza a velocidade configurada.
+13. Shift sem movimento não produz deslocamento.
+14. Direção é preservada durante o repouso.
+15. Estado IDLE é determinado corretamente.
+16. Estado WALK é determinado corretamente.
+17. Estado RUN é determinado corretamente.
+18. Reinício preserva o personagem selecionado.
+19. Assets obrigatórios possuem caminhos válidos.
+20. Manifesto não referencia arquivos inexistentes.
+
+Extraia funções puras para a lógica de movimentação quando isso facilitar os testes.
+
+Não introduza mocks que façam os testes passarem sem verificar comportamentos reais.
+
+Testes unitários não substituem testes visuais das animações.
+
+---
+
+## 20. TESTES DE INTEGRAÇÃO E VALIDAÇÃO MANUAL
+
+Quando o ambiente disponibilizar navegador ou automação, execute os seguintes cenários.
+
+### CT-01 — Lucas
+
+- Abrir o menu.
+- Clicar em Jogar.
+- Selecionar Lucas.
+- Confirmar.
+- Pular a introdução.
+- Verificar a renderização do Lucas.
+- Movimentar nas quatro direções.
+- Correr.
+- Parar.
+
+### CT-02 — Laura
+
+Repita o cenário anterior selecionando Laura.
+
+Confirme que a textura utilizada é diferente da textura do Lucas.
+
+### CT-03 — Animações
+
+Verifique:
+
+- Idle.
+- Caminhada para cima.
+- Caminhada para baixo.
+- Caminhada para esquerda.
+- Caminhada para direita.
+- Corrida.
+
+### CT-04 — Movimentação diagonal
+
+Verifique que a velocidade diagonal não supera a velocidade de movimentação em um único eixo.
+
+### CT-05 — Pausa
+
+- Iniciar a partida.
+- Pressionar Esc.
+- Confirmar que a movimentação foi interrompida.
+- Continuar.
+- Confirmar que o controle foi restaurado.
+
+### CT-06 — Reinício
+
+- Movimentar o personagem.
+- Reiniciar.
+- Verificar a posição inicial.
+- Confirmar que o personagem selecionado foi preservado.
+
+### CT-07 — Retorno ao menu
+
+- Iniciar a partida.
+- Retornar ao menu.
+- Iniciar outra partida.
+- Repetir o processo pelo menos três vezes.
+- Verificar ausência de Canvas duplicado.
+- Verificar ausência de listeners duplicados.
+- Verificar ausência de erros de runtime.
+
+### CT-08 — Assets
+
+Verifique visualmente:
+
+- Background do menu.
+- Logotipo do jogo.
+- Logotipo institucional.
+- Background da seleção.
+- Retrato do Lucas.
+- Retrato da Laura.
+- Mapa da escola.
+- Sprites animados.
+
+### CT-09 — Resoluções
+
+Verifique, quando possível:
+
+- 1280 × 720.
+- 1366 × 768.
+- 1920 × 1080.
+
+### CT-10 — Perda de foco
+
+- Pressionar uma tecla de movimentação.
+- Alterar o foco da janela.
+- Retornar ao jogo.
+- Verificar que não existem teclas presas ou movimentação involuntária.
+
+Caso não seja possível executar algum cenário, registre-o como NÃO VERIFICADO.
+
+---
+
+## 21. DOCUMENTAÇÃO
+
+Atualize os documentos existentes quando necessário.
+
+Crie:
+
+```text
+docs/IMP-02-REPORT.md
+```
+
+Documente:
+
+- Fluxo de seleção.
+- Catálogo de personagens.
+- Integração React–Phaser.
+- Estrutura das cenas.
+- Sistema de movimentação.
+- Configuração das animações.
+- Sistema de coordenadas.
+- Configuração da câmera.
+- Limitações temporárias.
+- Estratégia para a IMP-03.
+
+Registre a posição inicial efetivamente utilizada no mapa.
+
+Registre a escala visual efetivamente utilizada nos personagens.
+
+Não documente funcionalidades que ainda não existem.
+
+---
+
+## 22. CRITÉRIOS DE ACEITAÇÃO
+
+| ID | Critério |
+|---|---|
+| CA-02-01 | Funcionalidades da IMP-01 preservadas |
+| CA-02-02 | Logotipo institucional integrado, caso recebido |
+| CA-02-03 | Tela de seleção funcional |
+| CA-02-04 | Retrato oficial do Lucas utilizado |
+| CA-02-05 | Retrato oficial da Laura utilizado |
+| CA-02-06 | Seleção por mouse e teclado |
+| CA-02-07 | Introdução funcional |
+| CA-02-08 | Possibilidade de pular a introdução |
+| CA-02-09 | Personagem selecionado renderizado corretamente |
+| CA-02-10 | Spritesheets oficiais normalizados utilizados |
+| CA-02-11 | Movimentação em quatro direções |
+| CA-02-12 | Movimentação diagonal normalizada |
+| CA-02-13 | Corrida funcional |
+| CA-02-14 | Animações de caminhada funcionais |
+| CA-02-15 | Animações de corrida funcionais |
+| CA-02-16 | Direção preservada no repouso |
+| CA-02-17 | Mapa oficial renderizado |
+| CA-02-18 | Câmera funcional |
+| CA-02-19 | Limites externos do mundo respeitados |
+| CA-02-20 | Pausa funcional |
+| CA-02-21 | Reinício funcional |
+| CA-02-22 | Retorno ao menu funcional |
+| CA-02-23 | Ausência de instâncias duplicadas |
+| CA-02-24 | Testes automatizados aprovados |
+| CA-02-25 | TypeScript aprovado |
+| CA-02-26 | ESLint aprovado |
+| CA-02-27 | Build aprovado |
+| CA-02-28 | Documentação atualizada |
+| CA-02-29 | Ausência de referências quebradas |
+| CA-02-30 | Validação real no navegador |
+
+Classifique individualmente cada critério.
+
+Não declare aprovação integral se a execução real do jogo não tiver sido verificada.
+
+---
+
+## 23. RESTRIÇÕES DE ESCOPO
+
+Não implemente nesta etapa:
+
+- Colisões internas definitivas.
+- Mapa de navegação.
+- Pathfinding A*.
+- Inteligência artificial do Vigia.
+- Patrulhamento.
+- Perseguição.
+- Captura.
+- Lanterna dinâmica.
+- Consumo de bateria.
+- Consumo de stamina.
+- Inventário funcional.
+- Coleta de chaves.
+- Fusível.
+- Sistema de objetivos.
+- Portas interativas definitivas.
+- Esconderijos.
+- Vitória.
+- Game Over definitivo.
+- Multiplayer.
+- Novas fases.
+- Backend.
+- Banco de dados remoto.
+
+Não substitua os assets oficiais.
+
+Não gere novas imagens.
+
+Não altere desnecessariamente as dependências existentes.
+
+Não execute operações Git ou GitHub.
+
+Não publique o projeto.
+
+Não avance automaticamente para a IMP-03.
+
+---
+
+## 24. VALIDAÇÃO FINAL
+
+Execute:
+
+```bash
+npm run typecheck
+npm run lint
+npm run test
+npm run build
+```
+
+Apresente os resultados reais.
+
+Informe:
+
+- Quantidade de testes anteriores.
+- Quantidade de testes adicionados.
+- Quantidade total.
+- Testes aprovados.
+- Testes reprovados.
+- Erros de TypeScript.
+- Erros de lint.
+- Resultado do build.
+- Verificações realizadas no navegador.
+- Verificações não realizadas.
+
+Não invente saídas de terminal.
+
+---
+
+## 25. RELATÓRIO FINAL OBRIGATÓRIO
+
+Apresente o relatório estruturado em:
+
+### A. Resumo executivo
+
+### B. Baseline da IMP-01
+
+### C. Resolução das pendências
+
+### D. Arquivos criados
+
+### E. Arquivos modificados
+
+### F. Arquitetura implementada
+
+### G. Integração dos assets
+
+### H. Configuração dos personagens
+
+### I. Movimentação e animações
+
+### J. Mapa e câmera
+
+### K. Testes automatizados
+
+### L. Testes no navegador
+
+### M. Critérios de aceitação CA-02-01 a CA-02-30
+
+### N. Riscos e limitações
+
+### O. Próxima etapa — IMP-03
+
+Informe também:
+
+- Posição inicial do jogador.
+- Escala visual dos personagens.
+- Dimensões do corpo físico.
+- Zoom da câmera.
+- Resolução do mundo.
+- Velocidades utilizadas.
+- Configuração real das animações.
+
+Se o ambiente permitir, apresente capturas de tela reais da seleção de personagens e da cena em execução.
+
+Não apresente imagens ilustrativas como evidência de execução.
+
+---
+
+## 26. AUTORIZAÇÃO DE EXECUÇÃO
+
+Você está autorizado a executar exclusivamente:
+
+**IMP-02 — Seleção de personagens, movimentação e animações.**
+
+Siga:
+
+RESEARCH → PLAN → IMPLEMENT → VALIDATE → REPORT.
+
+Priorize a jogabilidade funcional, a integração correta dos assets e a estabilidade.
+
+O projeto possui prazo curto para apresentação acadêmica. Evite sobreengenharia e funcionalidades secundárias.
+
+Ao concluir, interrompa a implementação e aguarde autorização para iniciar a IMP-03 — Mapa, colisões, portas e navegação.

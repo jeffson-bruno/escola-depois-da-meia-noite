@@ -1,0 +1,12 @@
+# Roteiro de Implementação — A Escola Depois da Meia-Noite
+
+| Etapa | Escopo | Dependências | Critérios Principais de Aceitação | Situação |
+|---|---|---|---|---|
+| **IMP-01** | Fundação do projeto e integração inicial dos assets | — | Arquitetura modular, React + TS + Vite + Phaser 3, manifesto e normalização de assets, menu principal, telas informativas, configurações reais, recordes vazios, cena técnica de boot e documentação | Concluída |
+| **IMP-02** | Seleção de personagens, movimentação e animações | IMP-01 | Tela de seleção com `lucas-portrait.png` e `laura-portrait.png`, introdução pulável, spawn na Sala 01, movimentação normalizada 4 direções, corrida e animações com spritesheets normalizadas | Concluída |
+| **IMP-03** | Mapa, colisões, portas, navegação e iluminação ambiental | IMP-02 | Mapeamento real das coordenadas de `school-map-01.png`, colisões estáticas/dinâmicas Arcade Physics, 8 portas interativas e trancadas, malha navegável A* (`8 px`), escuridão noturna por raycasting desde o início e depuração `F2`/`F3`/`F4` | Concluída |
+| **IMP-04** | Sobrevivência, lanterna, inventário, objetivos, transição líquida e remoção do ranking | IMP-03 | Remoção completa do ranking, `DarkLiquidTransition` com `GAME_READY`, coleta determinística de itens e bilhetes, lanterna direcional com bateria/pilhas, stamina, chaves, fusível/quadro elétrico (`0.50` noturno), objetivos `OBJ-01..08`, 4 esconderijos (`H`), HUD completo, tela de Vitória e contratos da IMP-05 | Concluída (incl. Hotfix IMP-04.1) |
+| **IMP-05** | Inteligência artificial do Vigia, Game Over e Hotfix BUG-IMP04-002 | IMP-03, IMP-04 | Correção do direcionamento da lanterna (`BUG-IMP04-002`), entidade oficial do Vigia, FSM (`PATROL`, `INVESTIGATE`, `CHASE`, `SEARCH`, `CAPTURE`), pathfinding A*, percepção visual/auditiva/luminosa em 10 Hz, interação com portas e esconderijos, agressividade progressiva, captura, tela oficial de Game Over, reinício seguro, diagnóstico `F7` e 84 testes automatizados | Concluída nesta execução |
+| **IMP-06** | Experiência do jogador, áudio procedimental e polimento atmosférico | IMP-04, IMP-05 | Áudio procedimental completo de suspense (passos, portas, batimento cardíaco, energia), luzes piscando e polimento sensorial da partida | Pendente |
+| **IMP-07** | Testes finais, calibração 60 FPS, entrega acadêmica | IMP-06 | Bateria final completa em navegador real, validação de performance em laboratório escolar, verificação 16:9 e pacote final para a Feira das Profissões | Pendente |
+

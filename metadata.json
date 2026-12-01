@@ -1,0 +1,6 @@
+{
+  "name": "A Escola Depois da Meia-Noite",
+  "description": "Jogo 2D Top-down de terror, exploração e sobrevivência desenvolvido pelo curso Técnico em Desenvolvimento de Sistemas do CETI Miguel Arcoverde (Brasileira — PI).",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,1809 @@
+# PROMPT-03 — MAPA, COLISÕES, PORTAS, NAVEGAÇÃO E ILUMINAÇÃO AMBIENTAL
+
+## 1. PAPEL E CONTEXTO
+
+Continue atuando como engenheiro de software sênior, arquiteto de software e desenvolvedor de jogos, especialista em TypeScript, React, Phaser 3, Arcade Physics, Level Design, Pixel Art, sistemas de colisão, iluminação dinâmica e algoritmos de navegação.
+
+Estamos desenvolvendo o jogo:
+
+**A Escola Depois da Meia-Noite**
+
+Projeto acadêmico destinado à Feira das Profissões do CETI Miguel Arcoverde, curso Técnico em Desenvolvimento de Sistemas, Turma 3º Ano B, Brasileira — Piauí.
+
+Esta execução corresponde à:
+
+**IMP-03 — Mapa, Colisões, Portas, Navegação e Iluminação Ambiental.**
+
+Continue utilizando:
+
+- Spec Driven Development (SDD).
+- Research–Plan–Implement (RPI).
+- Desenvolvimento incremental.
+- Clean Code.
+- Testes automatizados.
+- Validação de regressão.
+
+Não recrie o projeto.
+
+Não substitua a arquitetura existente.
+
+Não remova funcionalidades anteriormente implementadas.
+
+---
+
+## 2. ESTADO ATUAL DO PROJETO
+
+As etapas IMP-01 e IMP-02 foram implementadas.
+
+O último relatório técnico apresentou:
+
+- React 19.
+- TypeScript 5.
+- Phaser 3.90.0.
+- Vite.
+- Tailwind CSS.
+- 17 assets gráficos integrados.
+- Spritesheets normalizados.
+- Menu principal funcional.
+- Seleção de Lucas e Laura.
+- Introdução narrativa.
+- Movimentação WASD e setas.
+- Corrida com Shift.
+- Animações IDLE, WALK e RUN.
+- Câmera acompanhando o jogador.
+- Pausa com Esc.
+- Reinício.
+- Retorno ao menu.
+- Modo de depuração F2.
+- 25 testes automatizados aprovados em 7 arquivos.
+- TypeScript sem erros.
+- ESLint sem erros ou avisos.
+- Build de produção aprovado.
+
+A validação automatizada em navegador não foi realizada pelo agente devido à indisponibilidade de um navegador no ambiente CLI.
+
+Entretanto, o responsável pelo projeto executou manualmente o jogo no preview e identificou dois problemas relevantes.
+
+### PROBLEMA-001 — Ausência de colisões internas
+
+O personagem consegue atravessar qualquer parede, móveis e obstáculos do cenário.
+
+Essa limitação estava prevista na IMP-02, mas deverá ser integralmente tratada nesta etapa.
+
+### PROBLEMA-002 — Ausência de atmosfera noturna
+
+A escola está completamente iluminada.
+
+O jogo se passa à meia-noite, durante uma interrupção de energia elétrica.
+
+O cenário deverá apresentar escuridão ambiental desde o início da partida.
+
+A implementação da iluminação ambiental foi antecipada para a IMP-03 por decisão de planejamento.
+
+Esses dois problemas são prioridades obrigatórias desta execução.
+
+---
+
+## 3. OBJETIVOS DA IMP-03
+
+Ao concluir esta etapa, o jogador deverá conseguir:
+
+1. Selecionar Lucas ou Laura.
+2. Iniciar a partida na Sala de Aula 01.
+3. Explorar uma escola escura.
+4. Movimentar-se pelos corredores.
+5. Acessar salas por passagens válidas.
+6. Encontrar portas abertas e fechadas.
+7. Interagir com portas comuns.
+8. Encontrar portas trancadas.
+9. Ser impedido de atravessar paredes.
+10. Ser impedido de atravessar móveis sólidos.
+11. Ser impedido de atravessar o portão principal.
+12. Visualizar uma região limitada ao redor do personagem.
+13. Pausar e reiniciar normalmente.
+14. Retornar ao menu sem erros.
+
+Além disso, deverá existir uma representação navegável do mapa, preparada para a futura inteligência artificial do Vigia.
+
+Não implemente ainda a partida completa.
+
+---
+
+## 4. IMP-03A — RESEARCH OBRIGATÓRIO
+
+Antes de modificar qualquer arquivo, leia:
+
+- docs/GAME-SPEC.md
+- docs/ARCHITECTURE.md
+- docs/ASSET-MANIFEST.md
+- docs/IMPLEMENTATION-ROADMAP.md
+- docs/IMP-01-REPORT.md
+- docs/IMP-02-REPORT.md
+- README.md
+
+Inspecione:
+
+- src/game/scenes/SchoolScene.ts
+- src/game/scenes/PreloadScene.ts
+- src/game/entities/Player.ts
+- src/game/config/worldConfig.ts
+- src/game/config/gameBalance.ts
+- src/game/config/phaserConfig.ts
+- src/game/config/assetManifest.ts
+- src/game/config/characterCatalog.ts
+- src/game/systems/movement/playerMovement.ts
+- src/game/PhaserHost.tsx
+- src/screens/GameScreen/GameScreen.tsx
+- src/game/types/
+- tests/
+
+Verifique também os assets:
+
+- public/assets/maps/school-map-01.png
+- public/assets/items/interactive-objects.png
+- public/assets/items/objects/
+- public/assets/characters/lucas/
+- public/assets/characters/laura/
+- public/assets/characters/vigia/
+
+Execute o baseline:
+
+```bash
+npm run typecheck
+npm run lint
+npm run test
+npm run build
+```
+
+Registre os resultados reais antes de iniciar a implementação.
+
+A expectativa é preservar os 25 testes anteriores.
+
+Caso existam regressões, identifique-as antes de prosseguir.
+
+---
+
+## 5. AUDITORIA ESPACIAL DO MAPA
+
+O mapa oficial é:
+
+```text
+public/assets/maps/school-map-01.png
+```
+
+Dimensões reportadas:
+
+```text
+Largura: 1672 px
+Altura: 941 px
+```
+
+Confirme essas dimensões.
+
+O mapa é uma imagem completa da escola e não um Tilemap estruturado.
+
+Portanto, o Phaser não reconhece automaticamente paredes, móveis, portas ou áreas transitáveis.
+
+É obrigatório construir uma representação lógica independente do mapa visual.
+
+### 5.1. Inspeção visual
+
+Analise diretamente a imagem original.
+
+Identifique:
+
+- Limites físicos da escola.
+- Paredes externas.
+- Paredes internas.
+- Divisórias.
+- Corredores.
+- Portas.
+- Passagens.
+- Salas de aula.
+- Biblioteca.
+- Diretoria.
+- Laboratório de informática.
+- Banheiros.
+- Sala elétrica.
+- Pátio.
+- Portão principal.
+- Carteiras.
+- Mesas.
+- Armários.
+- Estantes.
+- Computadores.
+- Outros obstáculos sólidos.
+
+Utilize somente os ambientes realmente presentes na imagem.
+
+Caso algum ambiente previsto na especificação não esteja claramente representado, documente a divergência.
+
+Não invente coordenadas.
+
+Não estime posições arbitrariamente com base apenas no nome dos ambientes.
+
+### 5.2. Sistema de coordenadas
+
+Utilize preferencialmente as coordenadas originais da imagem:
+
+- Origem X = 0.
+- Origem Y = 0.
+- Eixo X crescente para a direita.
+- Eixo Y crescente para baixo.
+- Largura do mundo = 1672.
+- Altura do mundo = 941.
+
+Todas as camadas deverão compartilhar o mesmo sistema de coordenadas.
+
+O zoom da câmera não deverá alterar as coordenadas físicas dos obstáculos.
+
+Não utilize coordenadas da tela para posicionar colisões no mundo.
+
+### 5.3. Ferramentas de inspeção
+
+Caso o ambiente permita, utilize Python, ImageMagick ou ferramentas equivalentes para:
+
+- Inspecionar regiões da imagem.
+- Gerar uma grade de coordenadas.
+- Identificar limites dos obstáculos.
+- Produzir recortes ampliados.
+- Gerar uma imagem de diagnóstico das colisões.
+
+Não modifique o mapa original.
+
+Se a inspeção visual não puder ser realizada, registre o impedimento. Não apresente coordenadas inventadas como mapeamento validado.
+
+---
+
+## 6. IMP-03B — ARQUITETURA DO MAPA
+
+Organize os novos módulos conforme a arquitetura existente.
+
+Estrutura sugerida:
+
+```text
+src/game/
+├── config/
+│   ├── worldConfig.ts
+│   ├── mapLayout.ts
+│   ├── collisionConfig.ts
+│   ├── doorConfig.ts
+│   ├── navigationConfig.ts
+│   └── lightingConfig.ts
+├── entities/
+│   ├── Player.ts
+│   └── Door.ts
+├── systems/
+│   ├── collision/
+│   │   ├── CollisionSystem.ts
+│   │   └── collisionGeometry.ts
+│   ├── interaction/
+│   │   └── InteractionSystem.ts
+│   ├── navigation/
+│   │   ├── NavigationGrid.ts
+│   │   └── pathfinding.ts
+│   └── lighting/
+│       └── LightingSystem.ts
+├── scenes/
+│   ├── PreloadScene.ts
+│   └── SchoolScene.ts
+└── types/
+    ├── map.ts
+    ├── collision.ts
+    ├── interaction.ts
+    ├── navigation.ts
+    └── lighting.ts
+```
+
+Essa estrutura é uma proposta, não uma exigência de criação indiscriminada de arquivos.
+
+Adapte-a ao código existente.
+
+Evite:
+
+- Arquivos vazios.
+- Classes sem responsabilidade definida.
+- Abstrações desnecessárias.
+- Configurações duplicadas.
+- Coordenadas espalhadas por SchoolScene.ts.
+- Implementações monolíticas.
+
+### 6.1. Separação das camadas
+
+O cenário deverá possuir responsabilidades independentes:
+
+1. Mapa visual.
+2. Colisões estáticas.
+3. Colisões dinâmicas.
+4. Objetos interativos.
+5. Entidades.
+6. Navegação.
+7. Iluminação.
+8. Interface e HUD.
+9. Depuração.
+
+O mapa visual não deverá ser responsável diretamente pela lógica de colisão.
+
+---
+
+## 7. IMP-03C — SISTEMA DE COLISÕES ESTÁTICAS
+
+Implemente colisões utilizando Phaser Arcade Physics.
+
+### 7.1. Tipagem dos obstáculos
+
+Utilize uma estrutura equivalente a:
+
+```typescript
+type ColliderKind =
+  | 'wall'
+  | 'furniture'
+  | 'obstacle'
+  | 'boundary';
+
+interface StaticColliderDefinition {
+  id: string;
+  kind: ColliderKind;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  blocksMovement: boolean;
+  blocksVision: boolean;
+}
+```
+
+A estrutura poderá ser adaptada.
+
+Documente se X e Y representam o centro ou o canto superior esquerdo do retângulo.
+
+Utilize a mesma convenção em todos os módulos.
+
+### 7.2. Paredes externas
+
+Mapeie todas as paredes externas da escola.
+
+O jogador não poderá:
+
+- Sair da escola atravessando paredes.
+- Atravessar a fachada.
+- Atravessar cercas ou muros sólidos.
+- Acessar regiões externas indevidamente.
+- Escapar antes da conclusão dos objetivos futuros.
+
+Os limites externos da imagem não substituem as paredes externas reais da escola.
+
+### 7.3. Paredes internas
+
+Mapeie todas as paredes internas.
+
+Divida paredes longas em segmentos quando necessário para preservar os vãos das portas.
+
+Exemplo conceitual:
+
+```text
+PAREDE SÓLIDA | PASSAGEM | PAREDE SÓLIDA
+```
+
+Não utilize um único retângulo contínuo quando existir uma abertura no meio da parede.
+
+Não bloqueie corredores por engano.
+
+Não permita passagem por frestas que não correspondam a uma abertura válida.
+
+### 7.4. Móveis e obstáculos
+
+Crie colisões para:
+
+- Carteiras.
+- Mesas.
+- Armários.
+- Estantes.
+- Bancadas.
+- Móveis sólidos do laboratório.
+- Objetos relevantes que bloqueiem fisicamente a movimentação.
+
+Considere a área ocupada pelo objeto no chão, não necessariamente toda a extensão visual do sprite ou da imagem.
+
+Elementos puramente decorativos não precisam bloquear a movimentação.
+
+Não bloqueie pisos, sombras, textos de identificação das salas ou áreas de circulação.
+
+### 7.5. Implementação física
+
+Utilize corpos estáticos e colliders reais do Phaser.
+
+A lógica deverá ser equivalente a:
+
+```typescript
+this.physics.add.collider(
+  playerSprite,
+  staticColliders
+);
+```
+
+Apenas desenhar retângulos invisíveis ou coloridos não implementa colisões físicas.
+
+Verifique se os corpos estão efetivamente registrados no sistema Arcade Physics.
+
+Garanta que os corpos estáticos estejam sincronizados com suas dimensões e posições finais.
+
+### 7.6. Corpo físico do jogador
+
+Preserve inicialmente a configuração reportada na IMP-02:
+
+- Frame: 64 × 64 px.
+- Escala visual: 0.65.
+- Corpo físico: 24 × 14 px.
+- Offset: 20, 48.
+- Dimensão efetiva aproximada: 15,6 × 9,1 px.
+
+Verifique a dimensão efetiva do corpo físico durante a execução.
+
+O corpo deverá representar a região dos pés.
+
+A cabeça e a parte superior do personagem poderão sobrepor visualmente determinados elementos do cenário, quando isso for coerente com a perspectiva top-down.
+
+Entretanto, o personagem não poderá atravessar fisicamente as paredes.
+
+### 7.7. Colisões durante corrida
+
+Valide as colisões considerando:
+
+- Caminhada: 120 px/s.
+- Corrida: 190 px/s.
+- Movimentação diagonal.
+- Quedas moderadas de FPS.
+
+Evite atravessamento de obstáculos finos por deslocamentos excessivos entre atualizações físicas.
+
+Não aumente indiscriminadamente a largura das paredes para mascarar problemas de colisão.
+
+---
+
+## 8. POSIÇÃO INICIAL DO JOGADOR
+
+A posição inicial reportada anteriormente é:
+
+```typescript
+{
+  x: 595,
+  y: 550
+}
+```
+
+Essa posição deverá ser reavaliada após a criação das colisões.
+
+Confirme que:
+
+- Está dentro da Sala de Aula 01.
+- Está em uma área transitável.
+- Não sobrepõe paredes.
+- Não sobrepõe móveis.
+- Permite movimentação inicial.
+- Permite alcançar a porta da sala.
+- Não está fora da região navegável.
+
+Caso seja necessário alterar a posição inicial, documente:
+
+- Coordenada anterior.
+- Nova coordenada.
+- Justificativa.
+- Evidência de que a nova posição é válida.
+
+O jogador não poderá iniciar preso dentro de um obstáculo.
+
+---
+
+## 9. IMP-03D — SISTEMA DE PORTAS
+
+Implemente um sistema funcional de portas.
+
+### 9.1. Estados
+
+Utilize estados equivalentes a:
+
+```typescript
+type DoorState =
+  | 'OPEN'
+  | 'CLOSED'
+  | 'LOCKED';
+```
+
+Cada porta deverá possuir:
+
+- Identificador único.
+- Nome.
+- Ambiente associado.
+- Posição.
+- Dimensões.
+- Estado inicial.
+- Estado atual.
+- Área de interação.
+- Corpo físico.
+- Identificador da chave necessária, quando aplicável.
+- Informação sobre bloqueio de visão.
+
+Exemplo conceitual:
+
+```typescript
+interface DoorDefinition {
+  id: string;
+  name: string;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  initialState: DoorState;
+  requiredItemId?: string;
+  interactionDistance: number;
+}
+```
+
+Adapte a estrutura à arquitetura existente.
+
+### 9.2. Comportamento
+
+| Estado | Colisão | Interação |
+|---|---|---|
+| OPEN | Desabilitada | Permite fechar, quando aplicável |
+| CLOSED | Habilitada | Permite abrir |
+| LOCKED | Habilitada | Informa que está trancada |
+
+### 9.3. Portas comuns
+
+As portas comuns deverão poder ser abertas e fechadas pelo jogador utilizando a tecla E.
+
+O jogador deverá estar dentro da distância válida de interação.
+
+A distância inicial prevista é de 40 unidades do mundo, podendo ser ajustada mediante justificativa.
+
+A interação deverá utilizar a distância até a região relevante da porta, evitando que portas largas se tornem difíceis de acessar.
+
+Não permita abrir portas à distância arbitrária.
+
+Não permita fechar uma porta sobre o corpo físico do jogador.
+
+### 9.4. Porta da diretoria
+
+A diretoria deverá iniciar trancada.
+
+Identificador sugerido:
+
+```text
+office-door
+```
+
+Item necessário:
+
+```text
+office_key
+```
+
+Ao tentar interagir sem a chave, apresente:
+
+"A porta da diretoria está trancada. Você precisa encontrar a chave."
+
+O inventário será implementado na IMP-04.
+
+Nesta etapa, a porta deverá permanecer trancada durante a partida normal.
+
+Não disponibilize automaticamente a chave ao jogador.
+
+### 9.5. Portão principal
+
+O portão principal deverá iniciar trancado.
+
+Identificador sugerido:
+
+```text
+main-gate
+```
+
+Requisitos futuros:
+
+- Possuir gate_key.
+- Restabelecer a energia elétrica.
+- Interagir com o portão.
+- Atravessar a região válida de saída.
+
+Nesta etapa, o portão deverá permanecer bloqueado.
+
+Ao interagir, apresente uma mensagem contextual:
+
+"O portão principal está trancado."
+
+Não implemente vitória nesta etapa.
+
+### 9.6. Demais ambientes
+
+Biblioteca, laboratório de informática, sala elétrica e demais ambientes necessários deverão possuir acessos coerentes com a imagem e com a progressão futura.
+
+Não introduza portas trancadas adicionais sem justificativa.
+
+Não crie dependências que possam impedir o acesso futuro à lanterna, às chaves ou ao fusível.
+
+### 9.7. Atualização física
+
+Quando uma porta comum for aberta:
+
+- Atualize o estado lógico.
+- Desabilite o corpo físico correspondente.
+- Atualize a navegação.
+- Atualize o bloqueio de visão.
+- Atualize a representação visual.
+
+Quando for fechada:
+
+- Verifique se a região está desocupada.
+- Habilite novamente o corpo físico.
+- Atualize a navegação.
+- Atualize o bloqueio de visão.
+- Atualize a representação visual.
+
+O estado visual e o estado físico deverão permanecer sincronizados.
+
+---
+
+## 10. REPRESENTAÇÃO VISUAL DAS PORTAS
+
+Existem assets recortados em:
+
+```text
+public/assets/items/objects/
+```
+
+Incluindo:
+
+- door-closed.png
+- door-open.png
+- door-locked.png
+- gate-closed.png
+- gate-open.png
+
+Esses objetos possuem perspectiva predominantemente frontal.
+
+Não os sobreponha indiscriminadamente ao mapa top-down.
+
+Inspecione a compatibilidade visual.
+
+Caso os assets não sejam adequados à perspectiva do cenário:
+
+- Utilize-os em mensagens ou ícones de interação.
+- Utilize uma representação gráfica top-down simples e coerente para a porta dinâmica.
+- Preserve a estética Pixel Art.
+- Documente a decisão.
+
+Se uma porta fechada estiver incorporada ao mapa original, a abertura deverá produzir uma alteração visual coerente, utilizando uma camada de composição ou um recorte adequado do cenário.
+
+Não permita que uma porta pareça permanentemente fechada enquanto sua colisão está desabilitada.
+
+Não altere destrutivamente o mapa original.
+
+---
+
+## 11. SISTEMA DE INTERAÇÃO
+
+Implemente uma infraestrutura reutilizável para interações.
+
+Sugestão:
+
+```text
+src/game/systems/interaction/InteractionSystem.ts
+```
+
+Responsabilidades:
+
+- Identificar objetos interativos próximos.
+- Determinar a interação prioritária.
+- Exibir mensagens contextuais.
+- Processar a tecla E.
+- Evitar interações duplicadas.
+- Respeitar o estado de pausa.
+- Preparar a integração futura com inventário e objetivos.
+
+Exemplos de mensagens:
+
+- [E] Abrir porta.
+- [E] Fechar porta.
+- [E] Verificar porta.
+- Porta trancada.
+- Você precisa encontrar a chave.
+- O portão principal está trancado.
+
+Se houver múltiplos objetos próximos, selecione o objeto válido mais adequado, preferencialmente o mais próximo.
+
+Utilize acionamento por pressionamento da tecla, evitando abrir e fechar repetidamente enquanto E estiver pressionado.
+
+Não permita interações através de paredes sólidas.
+
+Não implemente ainda a coleta de itens.
+
+---
+
+## 12. IMP-03E — REPRESENTAÇÃO LÓGICA DOS AMBIENTES
+
+Crie um registro centralizado dos ambientes da escola.
+
+Estrutura conceitual:
+
+```typescript
+interface RoomDefinition {
+  id: string;
+  name: string;
+  bounds: {
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+  };
+  accessDoorIds: string[];
+}
+```
+
+Adapte a representação quando um ambiente não possuir formato retangular.
+
+Identifique, conforme o mapa real:
+
+- classroom-01
+- classroom-02
+- library
+- office
+- computer-lab
+- electrical-room
+- courtyard
+- corridors
+- bathrooms
+- main-gate-area
+
+Utilize apenas os ambientes existentes na imagem.
+
+Essa representação será utilizada futuramente para:
+
+- Posicionamento dos itens.
+- Objetivos.
+- Identificação da localização do jogador.
+- Pontos de patrulha.
+- Navegação.
+- Eventos ambientais.
+
+Não implemente ainda essas funcionalidades futuras.
+
+---
+
+## 13. IMP-03F — SISTEMA DE NAVEGAÇÃO
+
+Prepare a infraestrutura de navegação que será utilizada pelo Vigia na IMP-05.
+
+A navegação deverá derivar das mesmas definições de colisão utilizadas pelo jogador.
+
+Não mantenha duas representações independentes e contraditórias dos obstáculos.
+
+### 13.1. Grade de navegação
+
+Implemente uma grade de células transitáveis e bloqueadas.
+
+Configuração inicial sugerida:
+
+```typescript
+const NAVIGATION_CELL_SIZE = 8;
+```
+
+Avalie se esse tamanho é adequado aos corredores, portas e desempenho.
+
+Utilize 8 ou 16 pixels, ou outro valor tecnicamente justificado.
+
+A grade deverá considerar:
+
+- Paredes.
+- Móveis.
+- Obstáculos.
+- Limites físicos.
+- Portas fechadas.
+- Portas trancadas.
+- Portas abertas.
+
+Uma célula não deverá ser considerada transitável apenas porque seu ponto central não intersecta uma parede.
+
+Considere a área ocupada pela célula e a folga necessária para o corpo físico da entidade.
+
+### 13.2. Conversão de coordenadas
+
+Implemente funções equivalentes a:
+
+```typescript
+worldToGrid(x, y);
+
+gridToWorld(column, row);
+
+isWalkable(column, row);
+```
+
+Valide coordenadas negativas e posições fora dos limites.
+
+### 13.3. Navegação por entidade
+
+O Vigia poderá possuir um corpo físico diferente do jogador.
+
+A infraestrutura deverá permitir considerar diferentes dimensões físicas ou margens de segurança.
+
+Não presuma que o tamanho visual de 80 × 80 pixels do spritesheet representa diretamente o corpo físico do Vigia.
+
+Não permita que uma entidade seja considerada capaz de atravessar uma passagem menor que seu corpo físico.
+
+### 13.4. Atualização dinâmica
+
+Quando uma porta abrir ou fechar, atualize a região correspondente da grade.
+
+Evite reconstruir toda a grade a cada frame.
+
+A atualização poderá ocorrer apenas quando houver alteração relevante do cenário.
+
+---
+
+## 14. ALGORITMO A*
+
+Implemente uma função reutilizável de busca de caminho A*.
+
+A implementação deverá ser independente da inteligência artificial do Vigia.
+
+Exemplo conceitual:
+
+```typescript
+findPath(start, destination, navigationGrid);
+```
+
+A função deverá:
+
+- Receber uma origem válida.
+- Receber um destino válido.
+- Respeitar células bloqueadas.
+- Retornar um caminho válido.
+- Informar quando não existir caminho.
+- Não atravessar paredes.
+- Não atravessar portas trancadas.
+- Não atravessar obstáculos.
+- Não produzir coordenadas fora do mapa.
+
+Para movimentação diagonal, impeça atravessamento de cantos entre células bloqueadas.
+
+Caso utilize somente quatro direções, documente essa decisão.
+
+Não implemente patrulhamento, perseguição ou captura nesta etapa.
+
+### 14.1. Validação de conectividade
+
+Verifique a existência de caminhos entre:
+
+- Sala de Aula 01 e corredores.
+- Corredores e biblioteca.
+- Corredores e laboratório.
+- Corredores e sala elétrica.
+- Corredores e pátio.
+
+Considere os estados das portas.
+
+A diretoria e o portão principal deverão permanecer inacessíveis enquanto trancados.
+
+Para validar a progressão futura, utilize testes controlados que simulem o desbloqueio dessas portas, sem disponibilizar esse comportamento ao jogador normal.
+
+Verifique também se o mapa possui regiões isoladas indevidamente.
+
+---
+
+## 15. IMP-03G — ILUMINAÇÃO AMBIENTAL
+
+Esta implementação foi antecipada devido à ausência de atmosfera noturna observada durante os testes manuais.
+
+O jogo deverá iniciar obrigatoriamente com a escola escura.
+
+### 15.1. Restrições
+
+Não gere uma nova imagem do mapa.
+
+Não substitua school-map-01.png.
+
+Não escureça permanentemente o arquivo original.
+
+Não aplique apenas um filtro CSS estático sobre toda a aplicação.
+
+Não escureça menus, mensagens de interação, interface de pausa ou elementos do HUD.
+
+Não implemente ainda a lanterna coletável.
+
+A iluminação deverá fazer parte do motor do jogo.
+
+### 15.2. Sistema de iluminação
+
+Crie um módulo dedicado.
+
+Sugestão:
+
+```text
+src/game/systems/lighting/LightingSystem.ts
+```
+
+Responsabilidades:
+
+- Criar a camada de escuridão.
+- Controlar a intensidade ambiental.
+- Atualizar a região de visibilidade do jogador.
+- Manter sincronização com a câmera.
+- Preparar fontes de luz futuras.
+- Respeitar o ciclo de vida da cena.
+- Remover corretamente os recursos ao sair da partida.
+
+Utilize uma abordagem compatível com Phaser 3.90.0.
+
+Poderá utilizar RenderTexture, máscaras, texturas de gradiente, composição de iluminação ou outra técnica adequada.
+
+Verifique a compatibilidade com o renderer efetivamente utilizado.
+
+Caso uma técnica dependa exclusivamente de WebGL, documente essa dependência e trate adequadamente a indisponibilidade do renderer.
+
+### 15.3. Configuração inicial
+
+Utilize valores iniciais ajustáveis:
+
+```typescript
+const LIGHTING_CONFIG = {
+  darknessOpacity: 0.90,
+  ambientRadius: 65,
+  ambientInnerRadius: 22,
+  ambientLightIntensity: 0.85,
+  enabled: true
+};
+```
+
+Os valores espaciais são unidades do mundo.
+
+Esses valores representam uma configuração inicial, não um contrato imutável.
+
+Ajuste após validação visual.
+
+### 15.4. Resultado visual obrigatório
+
+O cenário deverá apresentar:
+
+- Corredores escuros.
+- Salas com baixa visibilidade.
+- Regiões distantes parcialmente ocultas.
+- Atmosfera noturna.
+- Pequena região visível ao redor do personagem.
+- Transição suave entre a região visível e a escuridão.
+
+O jogador deverá conseguir identificar obstáculos próximos.
+
+Não transforme a tela inteira em uma superfície preta.
+
+Não deixe o cenário completamente iluminado.
+
+Não utilize uma área de visibilidade tão ampla que elimine a atmosfera de terror.
+
+### 15.5. Visibilidade do jogador
+
+A região de visibilidade deverá:
+
+- Acompanhar Lucas ou Laura.
+- Permanecer centralizada adequadamente.
+- Funcionar durante caminhada.
+- Funcionar durante corrida.
+- Permanecer sincronizada com a câmera.
+- Respeitar o zoom.
+- Permanecer correta após reiniciar.
+- Permanecer correta após pausar e continuar.
+
+A posição da luz deverá utilizar as coordenadas reais do personagem.
+
+Não utilize coordenadas fixas da tela.
+
+Não permita deslocamento incorreto da iluminação durante o movimento da câmera.
+
+---
+
+## 16. IMP-03H — BLOQUEIO DE VISIBILIDADE
+
+Prepare a iluminação para considerar obstáculos que bloqueiam a visão.
+
+Paredes deverão bloquear a visibilidade entre ambientes.
+
+Portas fechadas ou trancadas deverão bloquear a visibilidade.
+
+Portas abertas deverão permitir a propagação da visibilidade pela passagem.
+
+Utilize as informações do sistema de colisões.
+
+Não trate todos os móveis como paredes opacas. Considere sua natureza e altura visual.
+
+### 16.1. Estratégia sugerida
+
+Utilize uma solução simplificada baseada em:
+
+- Segmentos de paredes.
+- Interseção de raios.
+- Raycasting.
+- Polígono de visibilidade.
+- Limitação do raio ambiental.
+
+Não implemente iluminação física complexa.
+
+Priorize estabilidade e desempenho.
+
+A região iluminada não deverá revelar completamente uma sala adjacente através de uma parede.
+
+### 16.2. Desempenho
+
+Evite:
+
+- Criar novas texturas a cada frame.
+- Criar novos objetos gráficos continuamente.
+- Realizar raycasting sobre todos os objetos sem filtragem.
+- Recriar máscaras desnecessariamente.
+- Acumular objetos de renderização.
+- Provocar vazamentos de memória.
+
+Reutilize os recursos existentes.
+
+Caso o bloqueio completo de visão não possa ser concluído com estabilidade nesta etapa, preserve a escuridão ambiental funcional, registre a limitação e classifique o critério correspondente como parcial.
+
+Não declare bloqueio de visão implementado quando existir apenas uma máscara circular que atravessa paredes.
+
+---
+
+## 17. PREPARAÇÃO PARA A LANTERNA
+
+A lanterna será implementada na IMP-04.
+
+Prepare a arquitetura para suportar futuramente:
+
+```typescript
+interface FlashlightState {
+  collected: boolean;
+  enabled: boolean;
+  battery: number;
+  angle: number;
+}
+```
+
+O estado inicial deverá considerar que a lanterna ainda não foi coletada.
+
+Não permita ativar a lanterna com F nesta etapa.
+
+Não adicione uma lanterna funcional permanente ao jogador.
+
+A iluminação ambiental ao redor do personagem representa uma visibilidade mínima de adaptação à escuridão, não uma lanterna.
+
+Caso os sprites oficiais representem visualmente uma lanterna na mão, preserve os assets existentes, mas não conceda funcionalidade antes da coleta futura.
+
+Registre essa limitação visual.
+
+---
+
+## 18. PREPARAÇÃO PARA O RESTABELECIMENTO DE ENERGIA
+
+Prepare o sistema de iluminação para aceitar futuramente estados ambientais equivalentes a:
+
+```typescript
+type PowerState =
+  | 'OFF'
+  | 'RESTORED';
+```
+
+Nesta etapa:
+
+- O estado inicial será OFF.
+- A escola deverá permanecer escura.
+- O jogador não poderá restabelecer a energia.
+- Não implemente o fusível.
+- Não implemente o quadro elétrico funcional.
+- Não implemente objetivos relacionados à energia.
+
+A arquitetura deverá permitir alterar a intensidade ambiental posteriormente sem substituir o sistema de iluminação.
+
+---
+
+## 19. PROFUNDIDADE E ORDENAÇÃO VISUAL
+
+Avalie a ordenação visual do jogador em relação aos elementos do mapa.
+
+O personagem não deverá parecer caminhar sobre paredes ou móveis altos quando estiver fisicamente atrás deles.
+
+Como o cenário é uma imagem única, determinadas sobreposições poderão exigir camadas visuais adicionais.
+
+Quando necessário:
+
+- Utilize recortes não destrutivos do mapa.
+- Utilize camadas de foreground.
+- Utilize ordenação por profundidade.
+- Utilize a posição Y dos pés como referência.
+
+Não reconstrua todo o mapa como Tilemap nesta etapa.
+
+Priorize a correção física das colisões.
+
+Registre limitações visuais que não possam ser corrigidas sem separar elementos do mapa original.
+
+---
+
+## 20. IMP-03I — MODO DE DEPURAÇÃO
+
+Evolua o modo de depuração existente, ativado pela tecla F2 em desenvolvimento.
+
+O modo deverá permitir visualizar:
+
+- Corpo físico do jogador.
+- Paredes sólidas.
+- Móveis sólidos.
+- Limites externos.
+- Portas.
+- Estado das portas.
+- Áreas de interação.
+- Coordenadas do jogador.
+- Posição inicial.
+- Grade de navegação.
+- Região de iluminação.
+- FPS aproximado.
+
+Sugestão de cores:
+
+| Elemento | Cor |
+|---|---|
+| Paredes | Vermelho |
+| Móveis | Laranja |
+| Porta fechada | Amarelo |
+| Porta trancada | Roxo |
+| Porta aberta | Verde |
+| Corpo físico do jogador | Azul |
+| Células bloqueadas | Vermelho translúcido |
+| Células transitáveis | Verde translúcido |
+
+Evite desenhar toda a grade continuamente quando o modo estiver desativado.
+
+### 20.1. Controles de diagnóstico
+
+Sugestão:
+
+- F2: alternar informações e colisões.
+- F3: alternar grade de navegação.
+- F4: alternar iluminação para inspeção técnica.
+
+Esses controles deverão existir exclusivamente em desenvolvimento.
+
+A iluminação deverá permanecer ativada por padrão.
+
+Não permita que jogadores da versão de produção desativem a escuridão utilizando atalhos de diagnóstico.
+
+### 20.2. Imagem de diagnóstico
+
+Se as ferramentas disponíveis permitirem, gere uma imagem de diagnóstico contendo o mapa oficial e as colisões sobrepostas.
+
+Sugestão de destino:
+
+```text
+docs/diagnostics/school-collision-map.png
+```
+
+Essa imagem deverá representar as coordenadas realmente implementadas.
+
+Não apresente uma imagem ilustrativa como evidência do mapeamento real.
+
+---
+
+## 21. PRESERVAÇÃO DAS FUNCIONALIDADES EXISTENTES
+
+Garanta que continuem funcionando:
+
+- Menu principal.
+- Seleção de Lucas.
+- Seleção de Laura.
+- Introdução.
+- Movimentação WASD.
+- Setas direcionais.
+- Corrida com Shift.
+- Animações.
+- Câmera.
+- Pausa.
+- Reinício.
+- Retorno ao menu.
+- Configurações.
+- Recordes.
+- Créditos.
+- Persistência local.
+
+O jogador deverá continuar utilizando os spritesheets oficiais.
+
+Não altere desnecessariamente:
+
+- Escala visual dos personagens.
+- Velocidades.
+- Animações.
+- Zoom da câmera.
+- Identidade visual dos menus.
+
+Caso uma alteração seja necessária para corrigir colisões ou jogabilidade, documente a justificativa.
+
+---
+
+## 22. REINÍCIO E CICLO DE VIDA
+
+Ao reiniciar a partida, restaure:
+
+- Posição inicial do jogador.
+- Estado inicial das portas.
+- Colisões dinâmicas.
+- Grade de navegação.
+- Estado da iluminação.
+- Estado de energia OFF.
+- Mensagens de interação.
+- Estado de movimentação.
+- Estado de pausa.
+
+Preserve o personagem selecionado.
+
+Não duplique:
+
+- Instâncias Phaser.Game.
+- Corpos físicos.
+- Colliders.
+- Listeners.
+- Texturas.
+- Máscaras.
+- Objetos gráficos.
+- Timers.
+
+Ao retornar ao menu, destrua corretamente os recursos associados à partida.
+
+---
+
+## 23. TESTES AUTOMATIZADOS
+
+Preserve os 25 testes anteriores ou justifique alterações necessárias.
+
+Adicione testes relacionados às novas regras.
+
+### 23.1. Geometria e colisões
+
+Teste:
+
+1. Identificadores de obstáculos únicos.
+2. Dimensões positivas.
+3. Coordenadas válidas.
+4. Obstáculos dentro dos limites do mundo.
+5. Detecção de interseção entre retângulos.
+6. Posição inicial livre de obstáculos.
+7. Passagens com dimensões suficientes.
+8. Separação correta entre paredes e vãos.
+9. Identificação de áreas bloqueadas.
+10. Consistência entre colisões e navegação.
+
+### 23.2. Portas
+
+Teste:
+
+1. Porta comum inicia no estado configurado.
+2. Porta fechada bloqueia movimentação.
+3. Porta aberta libera movimentação.
+4. Porta trancada permanece bloqueada.
+5. Diretoria inicia trancada.
+6. Portão principal inicia trancado.
+7. Interação fora do alcance é rejeitada.
+8. Porta não fecha sobre o jogador.
+9. Reinício restaura o estado inicial.
+10. Alteração da porta atualiza a navegação.
+
+### 23.3. Navegação
+
+Teste:
+
+1. Conversão de coordenadas do mundo para a grade.
+2. Conversão de coordenadas da grade para o mundo.
+3. Coordenadas inválidas são rejeitadas.
+4. Células ocupadas são bloqueadas.
+5. Células livres são transitáveis.
+6. Origem inválida não produz caminho.
+7. Destino bloqueado não produz caminho.
+8. Caminho válido entre regiões conectadas.
+9. Ausência de caminho entre regiões isoladas.
+10. Caminho respeita paredes.
+11. Caminho respeita portas trancadas.
+12. Abertura de porta atualiza o caminho.
+13. Diagonais não atravessam cantos bloqueados.
+14. Folga física da entidade é considerada.
+
+### 23.4. Iluminação
+
+Teste, quando aplicável:
+
+1. Estado inicial da energia é OFF.
+2. Iluminação ambiental inicia habilitada.
+3. Opacidade permanece dentro dos limites válidos.
+4. Raio ambiental possui valor válido.
+5. Posição da luz acompanha a posição lógica do jogador.
+6. Reinício restaura o estado inicial.
+7. Paredes bloqueiam raios, quando implementado.
+8. Portas abertas não bloqueiam indevidamente a visão.
+9. Portas fechadas bloqueiam visão.
+10. Lanterna permanece indisponível.
+
+Não utilize testes que apenas confirmem constantes sem verificar comportamentos relevantes.
+
+Testes de geometria não substituem a validação das colisões reais no Phaser.
+
+---
+
+## 24. VALIDAÇÃO FUNCIONAL NO NAVEGADOR
+
+Execute os cenários abaixo caso o ambiente permita.
+
+Se não houver navegador disponível, registre-os como NÃO VERIFICADOS e disponibilize instruções claras para validação manual no preview.
+
+### CT-03-01 — Colisões das paredes
+
+- Iniciar com Lucas.
+- Aproximar-se de cada parede da sala inicial.
+- Tentar atravessar caminhando.
+- Tentar atravessar correndo.
+- Tentar atravessar diagonalmente.
+
+Resultado esperado: nenhuma parede poderá ser atravessada.
+
+### CT-03-02 — Móveis
+
+- Aproximar-se de carteiras, mesas e armários.
+- Tentar atravessar os obstáculos.
+- Contornar os móveis.
+
+Resultado esperado: obstáculos bloqueiam a passagem sem impedir circulação legítima.
+
+### CT-03-03 — Saída da sala inicial
+
+- Localizar a porta da Sala de Aula 01.
+- Abrir a porta, se fechada.
+- Atravessar a passagem.
+- Acessar o corredor.
+
+Resultado esperado: saída válida e funcional.
+
+### CT-03-04 — Portas comuns
+
+- Aproximar-se de uma porta fechada.
+- Tentar atravessar sem abrir.
+- Pressionar E.
+- Atravessar.
+- Fechar novamente.
+
+Resultado esperado: representação visual, estado lógico e colisão sincronizados.
+
+### CT-03-05 — Diretoria
+
+- Localizar a diretoria.
+- Tentar atravessar a porta.
+- Pressionar E.
+
+Resultado esperado: porta permanece trancada e apresenta mensagem contextual.
+
+### CT-03-06 — Portão principal
+
+- Aproximar-se do portão.
+- Tentar atravessar.
+- Pressionar E.
+
+Resultado esperado: saída permanece bloqueada.
+
+### CT-03-07 — Exploração
+
+- Percorrer os corredores.
+- Acessar biblioteca.
+- Acessar laboratório.
+- Acessar sala elétrica.
+- Acessar pátio.
+
+Resultado esperado: ambientes previstos acessíveis conforme seus estados.
+
+### CT-03-08 — Escuridão inicial
+
+- Iniciar uma nova partida.
+- Observar o cenário.
+
+Resultado esperado: escola escura desde o primeiro frame jogável, sem exposição temporária do cenário completamente iluminado.
+
+### CT-03-09 — Iluminação dinâmica
+
+- Caminhar.
+- Correr.
+- Mudar de direção.
+- Aproximar-se dos limites da câmera.
+
+Resultado esperado: região de visibilidade acompanha corretamente o jogador.
+
+### CT-03-10 — Bloqueio de visão
+
+- Aproximar-se de uma parede.
+- Observar a sala adjacente.
+- Aproximar-se de uma porta fechada.
+- Abrir uma porta comum.
+
+Resultado esperado: paredes e portas fechadas bloqueiam a visão; passagens abertas permitem visibilidade coerente.
+
+### CT-03-11 — Laura
+
+Repita os testes principais selecionando Laura.
+
+Resultado esperado: mesmo comportamento físico e funcional.
+
+### CT-03-12 — Pausa
+
+- Pressionar Esc.
+- Tentar movimentar.
+- Continuar.
+
+Resultado esperado: simulação interrompida e restaurada corretamente.
+
+### CT-03-13 — Reinício
+
+- Abrir portas comuns.
+- Movimentar-se.
+- Reiniciar.
+
+Resultado esperado: posição, portas, colisões e iluminação restauradas.
+
+### CT-03-14 — Retorno ao menu
+
+- Iniciar uma partida.
+- Retornar ao menu.
+- Repetir pelo menos três vezes.
+
+Resultado esperado: nenhuma duplicação de Canvas, listeners ou recursos.
+
+### CT-03-15 — Depuração
+
+- Pressionar F2 em desenvolvimento.
+- Conferir o alinhamento dos colliders.
+- Conferir os vãos das portas.
+- Conferir o corpo físico do jogador.
+- Visualizar a grade de navegação.
+
+Resultado esperado: representação lógica alinhada ao cenário real.
+
+---
+
+## 25. CRITÉRIOS DE ACEITAÇÃO
+
+| ID | Critério |
+|---|---|
+| CA-03-01 | Baseline da IMP-02 preservado |
+| CA-03-02 | Mapa oficial preservado |
+| CA-03-03 | Sistema de coordenadas consistente |
+| CA-03-04 | Paredes externas bloqueiam movimentação |
+| CA-03-05 | Paredes internas bloqueiam movimentação |
+| CA-03-06 | Móveis sólidos bloqueiam movimentação |
+| CA-03-07 | Colisões funcionam durante corrida |
+| CA-03-08 | Colisões funcionam durante movimento diagonal |
+| CA-03-09 | Posição inicial válida |
+| CA-03-10 | Sala inicial possui saída acessível |
+| CA-03-11 | Corredores acessíveis |
+| CA-03-12 | Portas comuns interativas |
+| CA-03-13 | Portas abertas permitem passagem |
+| CA-03-14 | Portas fechadas bloqueiam passagem |
+| CA-03-15 | Diretoria permanece trancada |
+| CA-03-16 | Portão principal permanece trancado |
+| CA-03-17 | Interações respeitam distância |
+| CA-03-18 | Estados físicos e visuais sincronizados |
+| CA-03-19 | Grade de navegação funcional |
+| CA-03-20 | Navegação respeita obstáculos |
+| CA-03-21 | Navegação atualizada ao alterar portas |
+| CA-03-22 | Algoritmo A* funcional |
+| CA-03-23 | Conectividade dos ambientes validada |
+| CA-03-24 | Escola escura desde o início |
+| CA-03-25 | Visibilidade ambiental acompanha jogador |
+| CA-03-26 | Iluminação sincronizada com câmera |
+| CA-03-27 | Paredes bloqueiam visão |
+| CA-03-28 | Portas alteram bloqueio de visão |
+| CA-03-29 | HUD e menus não são escurecidos |
+| CA-03-30 | Modo de depuração funcional |
+| CA-03-31 | Lucas e Laura preservados |
+| CA-03-32 | Reinício restaura estados |
+| CA-03-33 | Ausência de recursos duplicados |
+| CA-03-34 | Testes automatizados aprovados |
+| CA-03-35 | TypeScript aprovado |
+| CA-03-36 | ESLint aprovado |
+| CA-03-37 | Build aprovado |
+| CA-03-38 | Documentação atualizada |
+| CA-03-39 | Ausência de referências quebradas |
+| CA-03-40 | Validação real no navegador |
+
+Classifique cada critério individualmente como:
+
+- APROVADO.
+- PARCIAL.
+- REPROVADO.
+- NÃO VERIFICADO.
+
+Não declare a IMP-03 integralmente aprovada se o jogador ainda atravessar paredes ou se a escola continuar completamente iluminada.
+
+Não declare validação física ou visual baseada exclusivamente em testes unitários e build.
+
+---
+
+## 26. DOCUMENTAÇÃO OBRIGATÓRIA
+
+Atualize:
+
+- docs/GAME-SPEC.md
+- docs/ARCHITECTURE.md
+- docs/IMPLEMENTATION-ROADMAP.md
+- README.md
+
+Crie:
+
+```text
+docs/
+├── MAP-LAYOUT.md
+├── COLLISION-SYSTEM.md
+├── NAVIGATION-SYSTEM.md
+├── LIGHTING-SYSTEM.md
+└── IMP-03-REPORT.md
+```
+
+### MAP-LAYOUT.md
+
+Documente:
+
+- Dimensões do mundo.
+- Convenção de coordenadas.
+- Ambientes identificados.
+- Posição inicial.
+- Portas.
+- Passagens.
+- Divergências encontradas no mapa.
+
+### COLLISION-SYSTEM.md
+
+Documente:
+
+- Estratégia de colisão.
+- Corpos estáticos.
+- Corpos dinâmicos.
+- Dimensões físicas do jogador.
+- Quantidade de obstáculos.
+- Limitações conhecidas.
+
+### NAVIGATION-SYSTEM.md
+
+Documente:
+
+- Tamanho das células.
+- Dimensões da grade.
+- Conversão de coordenadas.
+- Atualização dinâmica.
+- Algoritmo A*.
+- Folga física.
+- Conectividade dos ambientes.
+
+### LIGHTING-SYSTEM.md
+
+Documente:
+
+- Técnica de iluminação.
+- Renderer utilizado.
+- Opacidade ambiental.
+- Raio de visibilidade.
+- Bloqueio por obstáculos.
+- Desempenho.
+- Preparação para a lanterna.
+- Preparação para a energia elétrica.
+
+### IMP-03-REPORT.md
+
+Documente os resultados efetivamente obtidos.
+
+---
+
+## 27. RESTRIÇÕES DE ESCOPO
+
+Não implemente nesta etapa:
+
+- Inventário funcional.
+- Coleta de lanterna.
+- Coleta de pilhas.
+- Consumo de bateria.
+- Consumo de stamina.
+- Coleta de chaves.
+- Coleta de fusível.
+- Restabelecimento de energia.
+- Objetivos completos.
+- Esconderijos funcionais.
+- Inteligência artificial do Vigia.
+- Patrulhamento.
+- Perseguição.
+- Captura.
+- Combate.
+- Vitória definitiva.
+- Game Over definitivo.
+- Multiplayer.
+- Novas fases.
+- Backend.
+- Banco de dados remoto.
+
+Não gere novos assets artísticos.
+
+Não substitua os assets existentes.
+
+Não recrie a aplicação.
+
+Não execute operações Git ou GitHub.
+
+Não publique o projeto.
+
+Não avance automaticamente para a IMP-04.
+
+---
+
+## 28. VALIDAÇÃO TÉCNICA FINAL
+
+Execute:
+
+```bash
+npm run typecheck
+npm run lint
+npm run test
+npm run build
+```
+
+Apresente os resultados reais.
+
+Informe:
+
+- Quantidade de testes anteriores.
+- Quantidade de testes adicionados.
+- Quantidade total.
+- Testes aprovados.
+- Testes reprovados.
+- Erros de TypeScript.
+- Erros de ESLint.
+- Resultado do build.
+- Validações realizadas em navegador.
+- Validações não realizadas.
+
+Não invente resultados.
+
+Não utilize a quantidade de testes como única evidência de qualidade.
+
+---
+
+## 29. RELATÓRIO FINAL OBRIGATÓRIO
+
+Ao concluir, apresente um relatório estruturado.
+
+### A. Resumo executivo
+
+Descreva o que foi implementado.
+
+### B. Baseline da IMP-02
+
+Informe os resultados anteriores às alterações.
+
+### C. Auditoria do mapa
+
+Informe:
+
+- Dimensões reais.
+- Ambientes identificados.
+- Divergências encontradas.
+- Coordenadas iniciais.
+
+### D. Sistema de colisões
+
+Informe:
+
+- Quantidade de paredes mapeadas.
+- Quantidade de móveis mapeados.
+- Quantidade de obstáculos.
+- Quantidade total de corpos estáticos.
+- Quantidade de corpos dinâmicos.
+- Estratégia física utilizada.
+
+### E. Portas
+
+Apresente uma tabela contendo:
+
+- Identificador.
+- Ambiente.
+- Coordenadas.
+- Dimensões.
+- Estado inicial.
+- Requisito de desbloqueio.
+
+### F. Navegação
+
+Informe:
+
+- Tamanho das células.
+- Linhas.
+- Colunas.
+- Quantidade de células transitáveis.
+- Quantidade de células bloqueadas.
+- Estratégia de atualização.
+- Resultado dos testes de conectividade.
+
+### G. Iluminação
+
+Informe:
+
+- Técnica utilizada.
+- Opacidade.
+- Raio ambiental.
+- Estratégia de sincronização com a câmera.
+- Bloqueio de visão.
+- Limitações.
+- Compatibilidade com o renderer.
+
+### H. Arquivos criados
+
+### I. Arquivos modificados
+
+### J. Testes automatizados
+
+### K. Testes no navegador
+
+### L. Critérios de aceitação CA-03-01 a CA-03-40
+
+### M. Resolução dos problemas reportados
+
+Informe separadamente:
+
+PROBLEMA-001 — Personagem atravessando paredes.
+
+PROBLEMA-002 — Escola completamente iluminada.
+
+Classifique cada problema como:
+
+- RESOLVIDO E VALIDADO.
+- IMPLEMENTADO, AGUARDANDO VALIDAÇÃO.
+- PARCIALMENTE RESOLVIDO.
+- NÃO RESOLVIDO.
+
+Apresente evidências reais.
+
+### N. Riscos e limitações
+
+### O. Próxima etapa
+
+Indique os pré-requisitos para:
+
+IMP-04 — Mecânicas de Sobrevivência, Lanterna, Inventário e Objetivos.
+
+Não execute a IMP-04.
+
+---
+
+## 30. AUTORIZAÇÃO FINAL
+
+Você está autorizado a executar exclusivamente:
+
+**IMP-03 — Mapa, Colisões, Portas, Navegação e Iluminação Ambiental.**
+
+Siga a sequência:
+
+RESEARCH → PLAN → IMPLEMENT → VALIDATE → REPORT.
+
+Prioridades obrigatórias:
+
+1. Impedir o personagem de atravessar paredes.
+2. Impedir o personagem de atravessar móveis sólidos.
+3. Garantir passagens e corredores acessíveis.
+4. Implementar portas funcionais.
+5. Manter a escola escura desde o início.
+6. Implementar visibilidade ambiental dinâmica.
+7. Preparar a navegação do Vigia.
+8. Preservar as funcionalidades existentes.
+
+Priorize uma implementação funcional e estável.
+
+Não introduza sobreengenharia.
+
+Não esconda limitações.
+
+Não apresente resultados fictícios.
+
+Ao finalizar, interrompa a implementação e aguarde autorização para iniciar a IMP-04.

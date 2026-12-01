@@ -1,0 +1,1406 @@
+# PROMPT-01 — ESPECIFICAÇÃO MESTRE E FUNDAÇÃO DO PROJETO
+
+## 1. PAPEL E RESPONSABILIDADE
+
+Atue como um engenheiro de software sênior, arquiteto de software e desenvolvedor de jogos, especialista em:
+
+- TypeScript;
+- JavaScript;
+- React;
+- Phaser 3;
+- Vite;
+- HTML5 Canvas;
+- WebGL;
+- Desenvolvimento de jogos 2D Top-down;
+- Pixel Art;
+- Sprite Animation;
+- Arcade Physics;
+- Game Design;
+- Level Design;
+- Pathfinding A*;
+- Finite State Machines;
+- Clean Code;
+- Testes automatizados;
+- Spec Driven Development (SDD);
+- Research–Plan–Implement (RPI).
+
+Você será responsável pela implementação de um jogo de terror, exploração e sobrevivência, desenvolvido para apresentação na Feira das Profissões do CETI Miguel Arcoverde, em Brasileira, Piauí, pelo curso Técnico em Desenvolvimento de Sistemas.
+
+O projeto deverá ser desenvolvido incrementalmente, com arquitetura organizada, código funcional, documentação técnica e integração efetiva dos assets gráficos fornecidos.
+
+Não desenvolva apenas uma interface que simule um jogo. O objetivo final é construir um jogo efetivamente jogável.
+
+---
+
+## 2. IDENTIFICAÇÃO DO PROJETO
+
+- Nome oficial: A Escola Depois da Meia-Noite.
+- Nome técnico: escola-meia-noite.
+- Versão inicial: 0.1.0.
+- Instituição: CETI Miguel Arcoverde.
+- Localização: Brasileira — PI.
+- Curso: Técnico em Desenvolvimento de Sistemas.
+- Turma: 3º Ano B.
+- Ano: 2026.
+- Gênero: terror, suspense, exploração e sobrevivência.
+- Perspectiva: 2D Top-down.
+- Estilo gráfico: Pixel Art.
+- Plataforma: navegador web para computadores.
+- Idioma: português brasileiro.
+- Jogadores: single-player.
+- Duração estimada: 3 a 5 minutos por partida.
+- Quantidade inicial de fases: uma fase completa.
+- Classificação pretendida: terror leve, sem violência gráfica.
+
+O jogo deverá funcionar localmente, sem depender de conexão com a internet durante a partida.
+
+O enredo é inteiramente fictício e não representa acontecimentos reais da instituição.
+
+---
+
+## 3. ENREDO
+
+À meia-noite, um estudante desperta dentro de uma sala de aula do CETI Miguel Arcoverde.
+
+A escola está completamente vazia.
+
+As luzes estão apagadas, o celular está sem sinal e o portão principal está trancado.
+
+Uma lanterna esquecida na sala de aula é sua única fonte inicial de iluminação.
+
+Enquanto explora os corredores, o estudante começa a ouvir passos, portas batendo e ruídos misteriosos.
+
+Uma criatura conhecida como O Vigia está patrulhando a escola.
+
+Para escapar, o estudante deverá explorar os ambientes, encontrar chaves, coletar um fusível, restabelecer a energia elétrica e destrancar o portão principal.
+
+O jogador não poderá combater ou derrotar O Vigia.
+
+Sua única alternativa será explorar, fugir, evitar a detecção e utilizar esconderijos.
+
+---
+
+## 4. OBJETIVO DO MVP
+
+Construir um jogo completo em sua proposta principal, contendo:
+
+- Menu principal funcional.
+- Seleção de personagens.
+- Introdução narrativa.
+- Uma escola completamente explorável.
+- Movimentação em quatro direções.
+- Animações utilizando spritesheets reais.
+- Colisões com paredes e móveis.
+- Lanterna com iluminação dinâmica.
+- Sistema de bateria.
+- Sistema de energia para corrida.
+- Inventário simplificado.
+- Coleta de itens.
+- Portas interativas.
+- Esconderijos.
+- Sistema de objetivos.
+- Antagonista controlado por inteligência artificial baseada em regras.
+- Perseguição.
+- Condições de vitória e derrota.
+- Efeitos sonoros.
+- Recordes locais.
+- Configurações.
+- Créditos institucionais.
+
+Essas funcionalidades representam a especificação geral do produto.
+
+**Não implemente todas nesta primeira etapa. Respeite rigorosamente a divisão incremental estabelecida neste documento.**
+
+---
+
+## 5. STACK TECNOLÓGICA OBRIGATÓRIA
+
+Utilize:
+
+- React para menus e interfaces.
+- TypeScript para a lógica da aplicação.
+- Vite como ferramenta de desenvolvimento e build.
+- Phaser 3 como motor principal do jogo.
+- Phaser Arcade Physics para movimentação e colisões.
+- Canvas/WebGL para renderização.
+- LocalStorage para configurações e recordes.
+- CSS para estilização das interfaces.
+- Web Audio API ou sistema de áudio do Phaser.
+- Vitest para testes automatizados da lógica.
+- Algoritmo A* para navegação futura do antagonista.
+- Finite State Machine para comportamento futuro do antagonista.
+
+Não utilize:
+
+- Backend.
+- Banco de dados remoto.
+- Firebase.
+- Supabase.
+- Autenticação.
+- APIs externas obrigatórias.
+- Gemini API durante a execução do jogo.
+- Serviços pagos.
+- Assets carregados obrigatoriamente por CDN.
+- Dependências desnecessárias.
+- Bibliotecas de inteligência artificial generativa em runtime.
+
+A aplicação deverá funcionar integralmente no navegador, com dependências e assets disponibilizados localmente no build.
+
+Não substitua o Phaser por uma simulação improvisada utilizando elementos HTML.
+
+---
+
+## 6. ARQUITETURA DO PROJETO
+
+Crie uma estrutura modular, organizada e compatível com a seguinte proposta:
+
+```text
+escola-meia-noite/
+├── public/
+│   └── assets/
+│       ├── backgrounds/
+│       ├── characters/
+│       │   ├── lucas/
+│       │   ├── laura/
+│       │   └── vigia/
+│       ├── maps/
+│       ├── items/
+│       ├── audio/
+│       └── ui/
+├── src/
+│   ├── components/
+│   ├── screens/
+│   │   ├── MainMenu/
+│   │   ├── CharacterSelection/
+│   │   ├── Introduction/
+│   │   ├── GameScreen/
+│   │   ├── GameOver/
+│   │   ├── Victory/
+│   │   ├── Instructions/
+│   │   ├── Settings/
+│   │   ├── Records/
+│   │   └── Credits/
+│   ├── game/
+│   │   ├── scenes/
+│   │   ├── entities/
+│   │   ├── systems/
+│   │   │   ├── collision/
+│   │   │   ├── lighting/
+│   │   │   ├── navigation/
+│   │   │   ├── inventory/
+│   │   │   ├── objectives/
+│   │   │   └── audio/
+│   │   ├── config/
+│   │   ├── managers/
+│   │   ├── types/
+│   │   └── utils/
+│   ├── hooks/
+│   ├── styles/
+│   ├── App.tsx
+│   └── main.tsx
+├── tests/
+├── docs/
+├── scripts/
+├── package.json
+├── tsconfig.json
+├── vite.config.ts
+└── README.md
+```
+
+A estrutura poderá ser ajustada mediante justificativa técnica.
+
+Não crie arquivos vazios ou implementações fictícias apenas para reproduzir a árvore de diretórios. Os módulos futuros deverão ser adicionados conforme a necessidade.
+
+Separe claramente:
+
+- Interface React.
+- Motor Phaser.
+- Configurações.
+- Estado da aplicação.
+- Estado da partida.
+- Carregamento dos assets.
+- Entidades.
+- Sistemas de jogo.
+- Regras de negócio.
+- Persistência local.
+
+Evite concentrar toda a implementação em App.tsx ou em um único arquivo.
+
+---
+
+## 7. INVENTÁRIO OFICIAL DOS ASSETS
+
+Foram fornecidos 17 arquivos PNG.
+
+Você deverá localizar os arquivos anexados, verificar suas características reais, criar os diretórios necessários e organizar automaticamente cada imagem.
+
+### 7.1. Backgrounds
+
+| Arquivo original | Destino |
+|---|---|
+| main-menu-background.png | public/assets/backgrounds/main-menu-background.png |
+| character-selection-background.png | public/assets/backgrounds/character-selection-background.png |
+| game-over-background.png | public/assets/backgrounds/game-over-background.png |
+| victory-background.png | public/assets/backgrounds/victory-background.png |
+
+### 7.2. Identidade visual
+
+| Arquivo original | Destino |
+|---|---|
+| game-logo.png | public/assets/ui/game-logo.png |
+| school-logo.png | public/assets/ui/school-logo.png |
+
+### 7.3. Lucas
+
+| Arquivo original | Destino |
+|---|---|
+| lucas-reference.png | public/assets/characters/lucas/lucas-reference.png |
+| lucas-portrait.png | public/assets/characters/lucas/lucas-portrait.png |
+| lucas-spritesheet.png | public/assets/characters/lucas/lucas-spritesheet.png |
+
+### 7.4. Laura
+
+| Arquivo original | Destino |
+|---|---|
+| laura-reference.png | public/assets/characters/laura/laura-reference.png |
+| laura-portrait.png | public/assets/characters/laura/laura-portrait.png |
+| laura-spritesheet.png | public/assets/characters/laura/laura-spritesheet.png |
+
+### 7.5. O Vigia
+
+| Arquivo original | Destino |
+|---|---|
+| vigia-reference.png | public/assets/characters/vigia/vigia-reference.png |
+| vigia-spritesheet.png | public/assets/characters/vigia/vigia-spritesheet.png |
+
+### 7.6. Cenário
+
+| Arquivo original | Destino |
+|---|---|
+| school-map-01.png | public/assets/maps/school-map-01.png |
+
+### 7.7. Objetos e itens
+
+| Arquivo original | Destino |
+|---|---|
+| collectibles-spritesheet.png | public/assets/items/collectibles-spritesheet.png |
+| interactive-objects.png | public/assets/items/interactive-objects.png |
+
+---
+
+## 8. REGRAS OBRIGATÓRIAS PARA UTILIZAÇÃO DOS ASSETS
+
+Os arquivos gráficos fornecidos são os assets oficiais do projeto.
+
+É proibido:
+
+- Ignorar os arquivos anexados.
+- Substituir personagens por emojis.
+- Substituir sprites por círculos ou retângulos na interface final.
+- Substituir o mapa por um cenário genérico.
+- Utilizar imagens externas no lugar dos assets oficiais.
+- Criar referências para arquivos inexistentes.
+- Inventar caminhos de arquivos.
+- Utilizar URLs temporárias de anexos como dependências permanentes.
+- Declarar que um asset foi integrado sem verificar sua existência.
+- Modificar permanentemente os arquivos originais sem preservar uma cópia.
+- Utilizar fichas de referência como spritesheets jogáveis.
+
+Os arquivos com sufixo `-reference.png` são referências artísticas e não deverão ser carregados durante a partida.
+
+As imagens `-portrait.png` deverão ser utilizadas na seleção de personagens.
+
+As imagens `-spritesheet.png` deverão ser utilizadas nas animações ou na renderização dos objetos correspondentes, após validação.
+
+Se o ambiente não disponibilizar acesso aos arquivos binários anexados ou não permitir sua manipulação, informe explicitamente a limitação.
+
+Não simule a importação ou o processamento de arquivos.
+
+---
+
+## 9. AUDITORIA E NORMALIZAÇÃO DOS ASSETS
+
+Antes de implementar a interface, execute uma etapa de Research.
+
+Inspecione cada arquivo fornecido e identifique:
+
+- Nome real.
+- Formato.
+- Largura.
+- Altura.
+- Proporção.
+- Existência de canal alpha.
+- Transparência efetiva.
+- Presença de fundo incorporado.
+- Grade de sprites.
+- Possíveis desalinhamentos.
+- Necessidade de recorte.
+- Necessidade de redimensionamento.
+- Compatibilidade com Phaser.
+
+Não presuma que as imagens possuem dimensões específicas apenas porque foram solicitadas dessa forma.
+
+### 9.1. Spritesheets dos personagens
+
+O padrão pretendido é:
+
+- Quatro colunas.
+- Quatro linhas.
+- Dezesseis frames.
+- Frames finais de 64 × 64 pixels.
+- Folha final de 256 × 256 pixels.
+- Fundo transparente.
+- Alinhamento consistente.
+- Preservação do estilo Pixel Art.
+
+Organização pretendida:
+
+| Linha | Direção | Frames |
+|---|---|---|
+| 1 | Baixo | 0–3 |
+| 2 | Cima | 4–7 |
+| 3 | Esquerda | 8–11 |
+| 4 | Direita | 12–15 |
+
+Essa tabela representa o padrão desejado, não uma garantia da organização real dos arquivos.
+
+Inspecione as direções efetivamente presentes nas imagens.
+
+Caso duas linhas representem a mesma direção, utilize espelhamento horizontal quando apropriado.
+
+A normalização deverá:
+
+1. Identificar as células reais.
+2. Recortar cada frame.
+3. Remover margens inadequadas.
+4. Centralizar os personagens.
+5. Manter uma referência consistente na posição dos pés.
+6. Preservar a proporção original.
+7. Aplicar redimensionamento por nearest-neighbor.
+8. Recompor os frames em uma grade uniforme.
+9. Validar a transparência.
+10. Preservar o arquivo original.
+
+Caso 64 × 64 pixels sejam insuficientes para preservar o Vigia, adote uma dimensão própria para ele e documente a decisão.
+
+Os arquivos processados deverão possuir nomes independentes:
+
+```text
+lucas-spritesheet-normalized.png
+laura-spritesheet-normalized.png
+vigia-spritesheet-normalized.png
+```
+
+Não utilize esses nomes no carregador antes de os arquivos realmente existirem.
+
+### 9.2. Itens coletáveis
+
+O arquivo `collectibles-spritesheet.png` possui uma organização visual pretendida de três colunas e duas linhas.
+
+| Posição | Item | Identificador |
+|---|---|---|
+| Linha 1, coluna 1 | Lanterna | flashlight |
+| Linha 1, coluna 2 | Pilhas | battery |
+| Linha 1, coluna 3 | Chave prateada da diretoria | office_key |
+| Linha 2, coluna 1 | Chave dourada do portão | gate_key |
+| Linha 2, coluna 2 | Fusível | fuse |
+| Linha 2, coluna 3 | Bilhete | note |
+
+Verifique a distribuição real dos objetos.
+
+Caso necessário, recorte os itens individualmente e gere:
+
+```text
+flashlight.png
+battery.png
+office-key.png
+gate-key.png
+fuse.png
+note.png
+```
+
+Os arquivos deverão possuir transparência adequada e margens consistentes.
+
+### 9.3. Objetos interativos
+
+O arquivo `interactive-objects.png` reúne objetos com dimensões e proporções diferentes.
+
+Não trate essa imagem como uma spritesheet de grade uniforme.
+
+Identifique e recorte individualmente:
+
+- Armário fechado.
+- Armário aberto.
+- Porta de madeira fechada.
+- Porta de madeira aberta.
+- Porta de madeira trancada.
+- Quadro elétrico fechado.
+- Quadro elétrico aberto.
+- Mesa com computador.
+- Estante de livros.
+- Portão fechado.
+- Portão aberto.
+
+Utilize recortes por coordenadas reais ou um texture atlas.
+
+Preserve as proporções dos objetos.
+
+Caso a perspectiva frontal desses objetos seja incompatível com a perspectiva top-down do mapa, utilize-os como ícones, ilustrações de interação ou elementos de interface, em vez de inseri-los de maneira visualmente incoerente no cenário.
+
+### 9.4. Transparência
+
+Não confunda um fundo preto, cinza ou quadriculado com transparência real.
+
+Verifique o canal alpha dos arquivos.
+
+Caso seja necessária a remoção de fundo, preserve os contornos e as regiões escuras dos personagens, especialmente O Vigia.
+
+Não remova indiscriminadamente todos os pixels pretos.
+
+Caso o processamento não seja tecnicamente possível no ambiente, registre o impedimento e indique quais arquivos precisam de tratamento externo.
+
+### 9.5. Manifesto de assets
+
+Crie um manifesto centralizado, preferencialmente:
+
+```text
+src/game/config/assetManifest.ts
+```
+
+O manifesto deverá registrar:
+
+- Chave de identificação.
+- Caminho do arquivo.
+- Tipo do asset.
+- Dimensões reais.
+- Configuração de frames, quando aplicável.
+- Estado de validação.
+- Arquivo original ou processado.
+
+Evite caminhos de imagens espalhados por diferentes componentes.
+
+---
+
+## 10. PERSONAGENS JOGÁVEIS
+
+### 10.1. Lucas
+
+Identificador: `lucas`.
+
+Estudante adolescente, conforme as referências gráficas fornecidas.
+
+Características:
+
+- Moletom azul.
+- Calça escura.
+- Mochila escolar.
+- Lanterna.
+- Aparência definida pelos assets oficiais.
+
+### 10.2. Laura
+
+Identificador: `laura`.
+
+Estudante adolescente, conforme as referências gráficas fornecidas.
+
+Características:
+
+- Jaqueta verde.
+- Cabelo castanho.
+- Calça escura.
+- Mochila escolar.
+- Lanterna.
+
+### 10.3. Regras dos personagens
+
+Para o MVP, ambos deverão possuir:
+
+- Mesma velocidade de caminhada.
+- Mesma velocidade de corrida.
+- Mesma capacidade de energia.
+- Mesma capacidade de bateria.
+- Mesmas habilidades.
+- Mesmas condições de vitória e derrota.
+
+A seleção será inicialmente estética.
+
+Não implemente classes, poderes especiais ou vantagens exclusivas.
+
+---
+
+## 11. ANTAGONISTA — O VIGIA
+
+O Vigia é uma entidade sombria que patrulha a escola.
+
+Características:
+
+- Silhueta humanoide.
+- Corpo alto e magro.
+- Braços alongados.
+- Olhos luminosos.
+- Aparência definida pelo spritesheet fornecido.
+
+Sua inteligência artificial deverá ser implementada futuramente por uma Finite State Machine.
+
+Estados previstos:
+
+```typescript
+type EnemyState =
+  | 'PATROL'
+  | 'INVESTIGATE'
+  | 'CHASE'
+  | 'SEARCH'
+  | 'CAPTURE';
+```
+
+### PATROL
+
+Percorre pontos de patrulha válidos.
+
+### INVESTIGATE
+
+Investiga ruídos produzidos pelo jogador.
+
+### CHASE
+
+Persegue o jogador quando consegue detectá-lo.
+
+### SEARCH
+
+Procura o jogador na última posição conhecida após perder contato visual.
+
+### CAPTURE
+
+Finaliza a partida quando ocorre uma captura válida.
+
+O Vigia não poderá:
+
+- Atravessar paredes.
+- Atravessar móveis sólidos.
+- Atravessar portas fechadas sem uma regra específica.
+- Teletransportar-se arbitrariamente.
+- Conhecer permanentemente a posição do jogador.
+- Capturar o jogador através de paredes.
+
+A navegação deverá respeitar as áreas transitáveis do mapa.
+
+Não implemente combate.
+
+---
+
+## 12. MAPA OFICIAL DA ESCOLA
+
+Utilize obrigatoriamente:
+
+```text
+public/assets/maps/school-map-01.png
+```
+
+Essa imagem representa a fase principal do jogo.
+
+Ambientes previstos:
+
+- Sala de aula 01.
+- Sala de aula 02.
+- Biblioteca.
+- Laboratório de informática.
+- Diretoria.
+- Banheiros.
+- Sala elétrica.
+- Corredores.
+- Pátio.
+- Portão principal.
+
+Inspecione o mapa real antes de definir as coordenadas.
+
+Não invente a localização das salas com base apenas na descrição textual.
+
+### 12.1. Camadas do mapa
+
+A implementação futura deverá separar:
+
+1. Background visual.
+2. Colisões estáticas.
+3. Colisões dinâmicas.
+4. Portas.
+5. Objetos interativos.
+6. Itens coletáveis.
+7. Pontos de esconderijo.
+8. Pontos de patrulha.
+9. Áreas navegáveis.
+10. Iluminação.
+
+A imagem do mapa não deverá ser utilizada como uma única superfície de colisão.
+
+Crie posteriormente uma configuração independente para representar as áreas sólidas e transitáveis.
+
+Utilize coordenadas consistentes com a resolução original do mapa ou um sistema de coordenadas normalizadas.
+
+A renderização e as colisões deverão compartilhar o mesmo sistema de coordenadas.
+
+### 12.2. Restrições
+
+- Não permitir que o jogador atravesse paredes.
+- Não permitir que atravesse carteiras, armários ou móveis sólidos.
+- Não bloquear passagens que deveriam estar abertas.
+- Não posicionar itens dentro de obstáculos.
+- Não criar objetivos inacessíveis.
+- Não permitir fuga antes do cumprimento dos requisitos.
+
+Inclua futuramente um modo de depuração que permita visualizar colisões, pontos de interação e rotas de navegação.
+
+---
+
+## 13. CONTROLES DO JOGO
+
+| Tecla | Ação |
+|---|---|
+| W | Mover para cima |
+| A | Mover para esquerda |
+| S | Mover para baixo |
+| D | Mover para direita |
+| Setas direcionais | Movimentação alternativa |
+| Shift | Correr |
+| Mouse | Direcionar a lanterna |
+| E | Interagir e coletar itens |
+| F | Ligar ou desligar a lanterna |
+| H | Entrar ou sair de esconderijos próximos |
+| Esc | Pausar ou continuar |
+
+A movimentação diagonal deverá ser normalizada para impedir ganho indevido de velocidade.
+
+O jogo deverá evitar a rolagem da página quando as teclas direcionais estiverem sendo utilizadas durante a partida.
+
+O suporte a controles USB por Gamepad API é opcional e deverá ser implementado somente após a validação dos controles principais.
+
+---
+
+## 14. PROGRESSÃO E REGRAS DE NEGÓCIO
+
+### RN-001 — Início da partida
+
+O jogador deverá iniciar na sala de aula 01, sem a lanterna coletada e sem possuir as chaves ou o fusível.
+
+### RN-002 — Lanterna
+
+O jogador deverá encontrar e coletar a lanterna antes de utilizá-la.
+
+### RN-003 — Chave da diretoria
+
+A chave prateada deverá ser encontrada na biblioteca.
+
+### RN-004 — Diretoria
+
+A diretoria somente poderá ser destrancada após a obtenção da chave correspondente.
+
+### RN-005 — Chave do portão
+
+A chave dourada deverá ser encontrada na diretoria.
+
+### RN-006 — Fusível
+
+O fusível deverá ser encontrado no laboratório de informática.
+
+### RN-007 — Energia elétrica
+
+O jogador deverá levar o fusível até o quadro elétrico e interagir com ele.
+
+A energia somente poderá ser restabelecida quando o fusível estiver disponível no inventário.
+
+### RN-008 — Perseguição final
+
+Após o restabelecimento da energia, O Vigia deverá tornar-se mais agressivo.
+
+A dificuldade deverá permanecer equilibrada, permitindo que o jogador consiga escapar.
+
+### RN-009 — Vitória
+
+A vitória somente ocorrerá quando:
+
+- O jogador possuir a chave do portão.
+- A energia elétrica estiver restabelecida.
+- O jogador alcançar o portão.
+- O jogador interagir com o portão e atravessar a área de saída.
+
+### RN-010 — Derrota
+
+A derrota ocorrerá quando O Vigia capturar validamente o jogador.
+
+### RN-011 — Reinício
+
+Uma nova partida deverá reiniciar:
+
+- Inventário.
+- Objetivos.
+- Posição do jogador.
+- Posição do Vigia.
+- Bateria.
+- Energia.
+- Portas.
+- Itens coletáveis.
+- Cronômetro.
+- Estados de perseguição.
+
+As configurações e os recordes deverão permanecer armazenados.
+
+### RN-012 — Esconderijos
+
+O jogador somente poderá utilizar esconderijos previamente definidos e quando estiver dentro da distância válida de interação.
+
+O esconderijo não deverá garantir invulnerabilidade caso O Vigia tenha presenciado a entrada do jogador.
+
+### RN-013 — Recordes
+
+Somente partidas concluídas com vitória deverão ser registradas no ranking de melhores tempos.
+
+### RN-014 — Pausa
+
+A pausa deverá interromper a simulação da partida, incluindo cronômetro, movimentação do antagonista e consumo de bateria.
+
+### RN-015 — Prevenção de bloqueios
+
+Nenhum item obrigatório poderá ser perdido definitivamente ou colocado em uma posição inacessível.
+
+O jogador deverá possuir uma maneira válida de concluir a partida.
+
+---
+
+## 15. PARÂMETROS INICIAIS DE BALANCEAMENTO
+
+Utilize os valores abaixo como configuração inicial, ajustável após testes de jogabilidade.
+
+| Parâmetro | Valor inicial |
+|---|---|
+| Velocidade de caminhada | 120 px/s |
+| Velocidade de corrida | 190 px/s |
+| Energia máxima | 100 |
+| Consumo de energia durante corrida | 25/s |
+| Recuperação de energia | 18/s |
+| Bateria máxima | 100 |
+| Consumo de bateria com lanterna ligada | 0,5/s |
+| Recuperação por conjunto de pilhas | 35 |
+| Velocidade de patrulha do Vigia | 75 px/s |
+| Velocidade inicial de perseguição | 150 px/s |
+| Velocidade de perseguição final | 175 px/s |
+| Duração inicial da busca | 5 segundos |
+| Distância inicial de interação | 40 px |
+
+Centralize esses valores em um arquivo de configuração.
+
+Os valores espaciais deverão ser ajustados conforme a escala real do mapa e dos personagens.
+
+Não espalhe números mágicos pelo código.
+
+---
+
+## 16. ILUMINAÇÃO E ATMOSFERA
+
+A fase deverá possuir uma camada dinâmica de escuridão.
+
+A iluminação deverá considerar:
+
+- Pequena região de visibilidade ao redor do jogador.
+- Cone de luz da lanterna.
+- Direcionamento pelo mouse.
+- Redução da iluminação conforme a bateria.
+- Luzes ambientais.
+- Luzes de emergência.
+- Alteração da iluminação após restabelecer a energia.
+
+O jogador deverá conseguir distinguir paredes e obstáculos próximos.
+
+A escuridão não poderá tornar o jogo impraticável.
+
+Efeitos de suspense previstos:
+
+- Passos distantes.
+- Batidas de portas.
+- Ruídos ambientais.
+- Lâmpadas piscando.
+- Sons de perseguição.
+- Batimentos cardíacos.
+- Efeitos discretos de névoa.
+
+Como não foram fornecidos arquivos de áudio nesta etapa, não invente referências para arquivos inexistentes.
+
+Utilize futuramente sons procedurais locais, quando apropriado, ou assets de áudio devidamente disponibilizados.
+
+---
+
+## 17. INTERFACE DURANTE A PARTIDA
+
+O HUD deverá apresentar:
+
+- Barra de bateria da lanterna.
+- Barra de energia.
+- Cronômetro.
+- Inventário.
+- Objetivo atual.
+- Mensagens contextuais de interação.
+- Indicador discreto de perigo.
+
+Exemplos de objetivos:
+
+- Encontre a lanterna.
+- Explore a biblioteca.
+- Encontre a chave da diretoria.
+- Abra a diretoria.
+- Encontre a chave do portão.
+- Encontre o fusível no laboratório.
+- Restabeleça a energia.
+- Fuja pelo portão principal.
+
+Não exiba todos os objetivos simultaneamente de maneira que prejudique a experiência de exploração.
+
+---
+
+## 18. TELAS E INTERFACES
+
+### 18.1. Menu principal
+
+Utilize:
+
+```text
+main-menu-background.png
+game-logo.png
+```
+
+O menu deverá possuir:
+
+- Jogar.
+- Como jogar.
+- Recordes.
+- Configurações.
+- Créditos.
+
+Requisitos visuais:
+
+- Tela imersiva.
+- Identidade de terror.
+- Fundo oficial.
+- Logotipo oficial.
+- Botões reais e interativos.
+- Transições suaves.
+- Navegação por teclado.
+- Feedback visual ao passar o mouse.
+- Suporte a tela cheia.
+- Layout adequado a monitores de computadores.
+
+Posicione os elementos sem encobrir desnecessariamente a fachada da escola.
+
+Não utilize uma interface genérica de dashboard.
+
+### 18.2. Seleção de personagens
+
+Utilize:
+
+```text
+character-selection-background.png
+lucas-portrait.png
+laura-portrait.png
+```
+
+A tela deverá apresentar:
+
+- Lucas.
+- Laura.
+- Nome de cada personagem.
+- Destaque visual do personagem selecionado.
+- Botão Confirmar.
+- Botão Voltar.
+
+Os retratos deverão ser renderizados como imagens independentes.
+
+### 18.3. Introdução
+
+Apresente o enredo resumido.
+
+Inclua opção de pular a introdução para agilizar as partidas durante a feira.
+
+### 18.4. Como jogar
+
+Apresente:
+
+- Objetivo principal.
+- Controles.
+- Funcionamento da lanterna.
+- Orientações sobre O Vigia.
+- Orientações sobre corrida e esconderijos.
+
+### 18.5. Configurações
+
+Preveja:
+
+- Volume geral.
+- Volume dos efeitos.
+- Volume da música.
+- Ativar ou desativar áudio.
+- Tela cheia.
+- Restaurar configurações padrão.
+
+Não apresente configurações que não possuam efeito real.
+
+### 18.6. Recordes
+
+Apresente os melhores tempos de fuga.
+
+Armazene localmente:
+
+- Nome ou apelido do jogador.
+- Personagem utilizado.
+- Tempo de conclusão.
+- Data da partida.
+
+Não solicite dados pessoais desnecessários.
+
+### 18.7. Game Over
+
+Utilize:
+
+```text
+game-over-background.png
+```
+
+A imagem já contém textos e representações visuais dos botões.
+
+Não duplique os textos ou os botões.
+
+Implemente áreas interativas reais, corretamente alinhadas aos botões existentes, com suporte a teclado e acessibilidade.
+
+Ações:
+
+- Tentar novamente.
+- Menu principal.
+
+Caso o alinhamento não possa ser mantido em diferentes resoluções, adapte a composição visual e utilize botões reais em uma região apropriada.
+
+### 18.8. Vitória
+
+Utilize:
+
+```text
+victory-background.png
+```
+
+Apresente adicionalmente:
+
+- Tempo de fuga.
+- Personagem escolhido.
+- Registro do recorde.
+- Jogar novamente.
+- Menu principal.
+
+A imagem possui uma mensagem de vitória incorporada.
+
+Não duplique o título.
+
+As diferenças de vestimenta entre os retratos oficiais e a imagem de vitória deverão ser tratadas como uma representação artística do encerramento.
+
+### 18.9. Créditos
+
+Utilize:
+
+```text
+school-logo.png
+```
+
+Apresente:
+
+**A Escola Depois da Meia-Noite**
+
+Projeto desenvolvido para a Feira das Profissões.
+
+CETI Miguel Arcoverde.
+
+Curso Técnico em Desenvolvimento de Sistemas.
+
+Turma: 3º Ano B.
+
+Brasileira — Piauí.
+
+2026.
+
+Inclua:
+
+- Tecnologias utilizadas.
+- Identificação do projeto acadêmico.
+- Aviso de que o enredo é fictício.
+
+Não invente nomes de alunos, professores ou desenvolvedores.
+
+---
+
+## 19. REQUISITOS NÃO FUNCIONAIS
+
+### RNF-001 — Desempenho
+
+O jogo deverá buscar uma taxa estável de 60 FPS em computadores compatíveis, mantendo jogabilidade aceitável em equipamentos de menor desempenho.
+
+### RNF-002 — Funcionamento offline
+
+Após instalação das dependências e geração do build, a aplicação deverá funcionar por servidor local sem depender de serviços externos.
+
+### RNF-003 — Manutenibilidade
+
+Utilize código modular, tipagem explícita quando necessária e nomes descritivos.
+
+### RNF-004 — Compatibilidade
+
+Priorize Firefox, Chrome e Chromium em computadores Linux e Windows.
+
+### RNF-005 — Resolução
+
+Priorize a proporção 16:9 e resoluções como:
+
+- 1280 × 720.
+- 1366 × 768.
+- 1920 × 1080.
+
+Preserve a proporção do cenário e dos assets.
+
+Não estique imagens de maneira desproporcional.
+
+### RNF-006 — Pixel Art
+
+Configure a renderização para preservar a nitidez dos pixels, evitando suavização inadequada.
+
+### RNF-007 — Acessibilidade
+
+Os menus deverão possuir:
+
+- Botões identificáveis.
+- Contraste adequado.
+- Navegação por teclado.
+- Estados de foco.
+- Textos legíveis.
+
+### RNF-008 — Estabilidade
+
+Não deverão existir erros não tratados no console durante o fluxo principal.
+
+### RNF-009 — Gerenciamento de recursos
+
+Ao sair ou reiniciar uma partida, remova corretamente:
+
+- Event listeners.
+- Timers.
+- Instâncias do Phaser.
+- Sons.
+- Recursos associados à cena anterior.
+
+Evite duplicação de loops de execução.
+
+### RNF-010 — Documentação
+
+O projeto deverá possuir documentação suficiente para execução, manutenção e apresentação acadêmica.
+
+---
+
+## 20. ROADMAP OBRIGATÓRIO
+
+O desenvolvimento deverá seguir as etapas abaixo.
+
+| Identificador | Etapa |
+|---|---|
+| IMP-01 | Fundação do projeto e integração inicial dos assets |
+| IMP-02 | Seleção de personagens, movimentação e animações |
+| IMP-03 | Mapa, colisões, portas e navegação |
+| IMP-04 | Inventário, lanterna, objetivos e sobrevivência |
+| IMP-05 | Inteligência artificial do Vigia |
+| IMP-06 | Experiência do jogador, áudio, vitória e derrota |
+| IMP-07 | Testes, correções, build e entrega |
+
+A especificação geral deverá ser preservada para as próximas etapas.
+
+Não avance automaticamente para IMP-02 ou etapas posteriores.
+
+---
+
+# 21. ESCOPO AUTORIZADO NESTA EXECUÇÃO — IMP-01
+
+Nesta primeira execução, realize exclusivamente a fundação do projeto.
+
+## IMP-01A — Research
+
+- Inspecionar o ambiente atual.
+- Identificar se já existe um projeto inicial.
+- Verificar dependências disponíveis.
+- Localizar os 17 arquivos gráficos.
+- Verificar suas dimensões e formatos.
+- Verificar transparência.
+- Identificar problemas nos spritesheets.
+- Identificar limitações do ambiente.
+- Elaborar um inventário técnico.
+
+## IMP-01B — Plan
+
+- Definir a estrutura inicial.
+- Definir a integração entre React e Phaser.
+- Definir o gerenciamento de estado da aplicação.
+- Definir o manifesto dos assets.
+- Definir a estratégia de normalização das imagens.
+- Definir a navegação entre as telas.
+- Registrar riscos técnicos.
+
+## IMP-01C — Implement
+
+Implemente:
+
+1. Fundação React + TypeScript + Vite.
+2. Instalação e configuração do Phaser 3.
+3. Estrutura modular inicial.
+4. Organização automática dos 17 assets fornecidos.
+5. Manifesto centralizado dos assets.
+6. Normalização das imagens, quando tecnicamente possível.
+7. Menu principal utilizando os assets oficiais.
+8. Tela Como Jogar.
+9. Tela de Créditos utilizando o logotipo institucional.
+10. Navegação funcional entre essas telas.
+11. Configurações básicas com persistência local e efeitos reais.
+12. Tela de recordes com estado vazio apropriado.
+13. Infraestrutura inicial de integração React–Phaser.
+14. Uma cena técnica de carregamento e validação do motor.
+15. Tratamento de erros no carregamento dos assets.
+16. Documentação técnica inicial.
+
+O botão Jogar deverá encaminhar para uma tela transitória informando que a seleção de personagens será implementada na próxima etapa.
+
+Essa tela deverá permitir retornar ao menu.
+
+Não apresente uma partida simulada como se fosse o jogo definitivo.
+
+## IMP-01D — Validate
+
+Execute, quando o ambiente permitir:
+
+```bash
+npm run typecheck
+npm run lint
+npm run test
+npm run build
+```
+
+Configure os scripts correspondentes no package.json.
+
+O comando de testes deverá executar os testes uma única vez, sem permanecer em modo watch.
+
+Verifique:
+
+- Ausência de erros de TypeScript.
+- Ausência de erros de lint.
+- Testes automatizados aprovados.
+- Build de produção concluído.
+- Assets oficiais carregados.
+- Menu principal funcional.
+- Navegação funcional.
+- Persistência das configurações.
+- Ausência de referências quebradas.
+- Inicialização do Phaser.
+- Destruição adequada da instância do Phaser.
+- Compatibilidade com as resoluções propostas.
+
+Caso algum comando não possa ser executado, informe a limitação.
+
+Não declare testes aprovados sem executá-los.
+
+---
+
+## 22. DOCUMENTAÇÃO OBRIGATÓRIA
+
+Crie os seguintes arquivos:
+
+```text
+docs/
+├── GAME-SPEC.md
+├── ARCHITECTURE.md
+├── ASSET-MANIFEST.md
+├── IMPLEMENTATION-ROADMAP.md
+└── IMP-01-REPORT.md
+```
+
+### GAME-SPEC.md
+
+Especificação geral do jogo, incluindo regras de negócio, mecânicas e requisitos.
+
+### ARCHITECTURE.md
+
+Arquitetura inicial, tecnologias e responsabilidades dos módulos.
+
+### ASSET-MANIFEST.md
+
+Inventário real dos arquivos gráficos, dimensões, transparência, destinos e situação de processamento.
+
+### IMPLEMENTATION-ROADMAP.md
+
+Etapas IMP-01 a IMP-07, dependências e critérios de aceitação.
+
+### IMP-01-REPORT.md
+
+Relatório da implementação efetivamente realizada.
+
+O README.md deverá apresentar:
+
+- Nome do projeto.
+- Contexto acadêmico.
+- Tecnologias.
+- Requisitos de execução.
+- Instalação.
+- Execução em desenvolvimento.
+- Build.
+- Execução local do build.
+- Testes.
+- Situação atual.
+- Próximas etapas.
+
+---
+
+## 23. CRITÉRIOS DE ACEITAÇÃO DA IMP-01
+
+A primeira etapa será considerada aprovada somente quando:
+
+- CA-01: o projeto possuir arquitetura inicial organizada.
+- CA-02: React, TypeScript, Vite e Phaser estiverem configurados.
+- CA-03: os 17 arquivos tiverem sido inventariados.
+- CA-04: os assets acessíveis estiverem organizados nos diretórios corretos.
+- CA-05: existir um manifesto centralizado dos assets.
+- CA-06: o menu utilizar o background oficial.
+- CA-07: o menu utilizar o logotipo oficial.
+- CA-08: os botões possuírem ações reais.
+- CA-09: a tela Como Jogar estiver funcional.
+- CA-10: a tela de Créditos utilizar o logotipo institucional.
+- CA-11: as configurações implementadas possuírem efeito real.
+- CA-12: a tela de recordes possuir estado vazio apropriado.
+- CA-13: o motor Phaser puder ser inicializado corretamente.
+- CA-14: não existirem referências para assets inexistentes.
+- CA-15: o build de produção estiver funcional.
+- CA-16: a documentação estiver disponível.
+- CA-17: os impedimentos técnicos estiverem registrados.
+- CA-18: não houver implementação indevida de etapas posteriores.
+
+Não considere a etapa integralmente aprovada se houver impedimentos em critérios obrigatórios.
+
+---
+
+## 24. RESTRIÇÕES DE IMPLEMENTAÇÃO
+
+Durante esta execução:
+
+- Não implemente a inteligência artificial completa do Vigia.
+- Não implemente o mapa de colisões definitivo.
+- Não implemente a partida completa.
+- Não implemente combate.
+- Não implemente multiplayer.
+- Não implemente novas fases.
+- Não adicione backend.
+- Não altere o enredo.
+- Não substitua os assets oficiais.
+- Não crie funcionalidades fora do escopo.
+- Não introduza abstrações desnecessárias.
+- Não execute operações Git ou GitHub.
+- Não publique o projeto automaticamente.
+- Não solicite chaves de API.
+- Não invente resultados de testes.
+- Não esconda problemas técnicos.
+
+Priorize estabilidade, simplicidade e integração real.
+
+---
+
+## 25. RELATÓRIO FINAL OBRIGATÓRIO
+
+Ao concluir a IMP-01, apresente um relatório técnico contendo:
+
+### A. Resumo executivo
+
+Descreva o que foi efetivamente implementado.
+
+### B. Inventário dos assets
+
+Para cada um dos 17 arquivos, informe:
+
+- Nome.
+- Dimensões reais.
+- Transparência.
+- Caminho final.
+- Processamento realizado.
+- Situação.
+- Problemas identificados.
+
+### C. Estrutura do projeto
+
+Apresente a árvore real de arquivos e diretórios criados.
+
+### D. Dependências
+
+Informe as bibliotecas instaladas e suas versões.
+
+### E. Arquivos criados e modificados
+
+Liste os arquivos relevantes e suas responsabilidades.
+
+### F. Funcionalidades implementadas
+
+Informe quais funcionalidades estão operacionais.
+
+### G. Validação técnica
+
+Apresente os resultados reais:
+
+- TypeScript.
+- Lint.
+- Testes.
+- Build.
+- Carregamento dos assets.
+- Inicialização do Phaser.
+
+Informe também quais verificações não puderam ser realizadas.
+
+### H. Critérios de aceitação
+
+Classifique cada critério CA-01 a CA-18 como:
+
+- APROVADO.
+- REPROVADO.
+- PARCIAL.
+- NÃO VERIFICADO.
+
+Justifique os critérios não aprovados.
+
+### I. Riscos e impedimentos
+
+Informe problemas relacionados a:
+
+- Arquivos ausentes.
+- Transparência.
+- Spritesheets.
+- Recortes.
+- Dimensões.
+- Limitações do ambiente.
+- Dependências.
+- Desempenho.
+
+### J. Próxima etapa
+
+Indique os pré-requisitos para iniciar IMP-02 — Seleção de personagens, movimentação e animações.
+
+Não execute a próxima etapa.
+
+---
+
+## 26. INSTRUÇÃO FINAL
+
+Inicie agora a execução da IMP-01.
+
+Siga a sequência:
+
+RESEARCH → PLAN → IMPLEMENT → VALIDATE → REPORT.
+
+Preserve integralmente a especificação mestre para as próximas implementações.
+
+Utilize os arquivos gráficos anexados como fonte oficial dos assets.
+
+O objetivo não é apenas gerar uma interface visualmente atraente, mas estabelecer uma fundação técnica confiável para um jogo funcional.
+
+Execute as operações que estiverem disponíveis no ambiente, registre limitações reais e não invente resultados.
+
+Ao finalizar, interrompa a implementação e aguarde autorização para iniciar a IMP-02.

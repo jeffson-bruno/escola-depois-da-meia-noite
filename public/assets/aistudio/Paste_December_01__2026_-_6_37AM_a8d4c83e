@@ -1,0 +1,1271 @@
+# PROMPT-06 — Sistema de Áudio, Suspense, Jumpscare e Experiência Cinematográfica
+
+## 1. Contexto do projeto
+
+Continue trabalhando no projeto existente **A Escola Depois da Meia-Noite**, jogo acadêmico de terror e sobrevivência desenvolvido para o Curso Técnico em Desenvolvimento de Sistemas do CETI Miguel Arcoverde.
+
+Stack tecnológica existente:
+
+- Phaser 3.
+- TypeScript.
+- React.
+- Vite.
+- Tailwind CSS.
+- Vitest.
+- Web Audio API.
+
+Etapas anteriores:
+
+- IMP-01 — Fundação, arquitetura e assets.
+- IMP-02 — Personagens, movimentação e animações.
+- IMP-03 — Mapa, colisões, portas, navegação e iluminação.
+- IMP-04 — Sobrevivência, inventário, objetivos e transições cinematográficas.
+- IMP-04.1 — Correção do posicionamento da lanterna.
+- IMP-05 — Inteligência artificial do Vigia, Game Over e correção do direcionamento da lanterna.
+
+Baseline reportado:
+
+- 19 arquivos de testes.
+- 84 testes automatizados aprovados.
+- TypeScript sem erros.
+- ESLint sem erros ou avisos.
+- Build de produção aprovado.
+
+A validação manual dos cenários da IMP-05 permanece não verificada pelo agente devido à indisponibilidade de Chromium/Playwright.
+
+O responsável pelo projeto autorizou o início da IMP-06.
+
+Trabalhar seguindo a metodologia Research → Plan → Implement e respeitar as decisões anteriores.
+
+## 2. Objetivos
+
+Implementar:
+
+1. Sistema centralizado de áudio.
+2. Trilha sonora do menu principal.
+3. Ambiente sonoro da escola.
+4. Passos dos personagens.
+5. Passos espacializados do Vigia.
+6. Sistema dinâmico de tensão.
+7. Batimentos cardíacos progressivos.
+8. Respiração durante esforço físico.
+9. Trilha dinâmica de perseguição.
+10. Efeitos sonoros de interação.
+11. Efeitos sonoros da lanterna.
+12. Efeitos de restauração da energia.
+13. Jumpscare cinematográfico.
+14. Refinamento audiovisual do Game Over.
+15. Efeitos sonoros de vitória.
+16. Integração com configurações.
+17. Testes automatizados.
+18. Documentação técnica.
+
+## 3. Restrições obrigatórias
+
+- Não reconstruir o projeto.
+- Não substituir Phaser, React ou TypeScript.
+- Não alterar o mapa.
+- Não modificar os spritesheets oficiais.
+- Não alterar desnecessariamente os assets existentes.
+- Não remover colisões.
+- Não modificar as regras de navegação.
+- Não enfraquecer a inteligência artificial do Vigia.
+- Não alterar arbitrariamente o balanceamento de sobrevivência.
+- Não modificar os objetivos principais.
+- Não reintroduzir ranking.
+- Não adicionar combate.
+- Não adicionar multiplayer.
+- Não adicionar backend.
+- Não utilizar APIs externas durante a execução.
+- Não utilizar CDNs.
+- Não utilizar músicas comerciais protegidas por direitos autorais.
+- Não utilizar serviços externos de geração de áudio em runtime.
+- Não adicionar dependências pesadas sem justificativa.
+- Não executar operações Git ou deploy.
+- Não iniciar a IMP-07.
+- Não remover testes para mascarar regressões.
+
+O jogo deverá continuar funcionando localmente e offline após a instalação e build.
+
+## 4. Fase A — Research
+
+Antes de modificar qualquer código, realizar inspeção read-only.
+
+Consultar:
+
+- docs/GAME-SPEC.md
+- docs/ARCHITECTURE.md
+- docs/ASSET-MANIFEST.md
+- docs/IMPLEMENTATION-ROADMAP.md
+- docs/IMP-04-REPORT.md
+- docs/IMP-04.1-REPORT.md
+- docs/IMP-05-REPORT.md
+- docs/VIGIA-AI-SYSTEM.md
+- docs/LIGHTING-SYSTEM.md
+
+Inspecionar:
+
+- audioManager existente.
+- settingsStorage.
+- Tela de configurações.
+- Menu principal.
+- Seleção de personagem.
+- SchoolScene.
+- Player.
+- Vigia.
+- VigiaController.
+- GameSessionManager.
+- Sistema de eventos de gameplay.
+- Sistema de pausa.
+- Sistema de transições.
+- GameOverScreen.
+- VictoryScreen.
+- Sistema de portas.
+- Sistema de interação.
+- Sistema de lanterna.
+- Sistema de stamina.
+- Sistema de objetivos.
+- Sistema de energia.
+- Sistema de esconderijos.
+
+Identificar os caminhos e contratos reais.
+
+Investigar:
+
+- Existência de AudioContext.
+- Configurações de volume disponíveis.
+- Restrições de autoplay.
+- Eventos de gameplay disponíveis.
+- Estados da sessão.
+- Estados comportamentais do Vigia.
+- Eventos de captura.
+- Eventos de vitória.
+- Ciclo de vida das cenas.
+- Assets de áudio eventualmente existentes.
+- Possíveis duplicações de listeners.
+
+Executar os testes existentes e registrar o baseline real.
+
+Caso existam divergências em relação aos 84 testes aprovados, documentá-las antes de prosseguir.
+
+## 5. Fase B — Planejamento
+
+Elaborar um plano de integração incremental.
+
+Priorizar a evolução do audioManager existente.
+
+Estrutura conceitual sugerida:
+
+```text
+src/game/
+├── systems/
+│   ├── audio/
+│   │   ├── AudioManager.ts
+│   │   ├── AudioMixer.ts
+│   │   ├── ProceduralAudioFactory.ts
+│   │   ├── SpatialAudioSystem.ts
+│   │   ├── DynamicMusicSystem.ts
+│   │   ├── TensionSystem.ts
+│   │   └── audioTypes.ts
+│   └── cinematics/
+│       └── CaptureSequence.ts
+└── config/
+    ├── audioConfig.ts
+    └── cinematicConfig.ts
+```
+
+Essa estrutura é uma referência, não uma exigência literal.
+
+Adaptar às convenções existentes.
+
+Não criar um segundo gerenciador de áudio concorrente.
+
+Separar:
+
+- Produção de áudio.
+- Mixagem.
+- Posicionamento espacial.
+- Regras de tensão.
+- Integração com gameplay.
+- Configurações persistentes.
+- Sequências cinematográficas.
+
+## 6. Estratégia de produção de áudio
+
+Caso não existam assets sonoros apropriados, utilizar geração procedural local com Web Audio API.
+
+Utilizar, conforme necessário:
+
+- OscillatorNode.
+- GainNode.
+- AudioBuffer.
+- AudioBufferSourceNode.
+- BiquadFilterNode.
+- StereoPannerNode.
+- DynamicsCompressorNode.
+- Envelopes de amplitude.
+- Ruído filtrado.
+- Modulação de frequência.
+- Modulação de amplitude.
+
+Gerar sons originais.
+
+Não reproduzir músicas comerciais existentes.
+
+Não utilizar bipes simples como solução definitiva para todos os efeitos.
+
+Priorizar timbres compatíveis com um jogo de terror pixel art.
+
+Reutilizar buffers e estruturas quando possível.
+
+Não criar buffers extensos repetidamente durante o gameplay.
+
+Se houver assets de áudio locais apropriados, verificar origem e licença antes de utilizá-los.
+
+Documentar quais sons são procedurais e quais utilizam arquivos.
+
+## 7. AudioManager e mixagem
+
+Implementar ou evoluir o gerenciamento centralizado.
+
+Canais sugeridos:
+
+| Canal | Responsabilidade |
+|---|---|
+| MASTER | Volume geral |
+| MUSIC | Trilhas sonoras |
+| AMBIENT | Sons ambientais |
+| SFX | Efeitos de gameplay |
+| UI | Interface e navegação |
+
+Fluxo conceitual:
+
+```text
+Fontes sonoras
+       |
+       v
+Canais especializados
+       |
+       v
+Master Gain
+       |
+       v
+Compressão / proteção de picos
+       |
+       v
+Saída de áudio
+```
+
+Garantir:
+
+- Uma instância central de AudioContext, quando tecnicamente apropriado.
+- Controle independente de canais.
+- Controle geral de volume.
+- Mute.
+- Transições suaves.
+- Limitação de picos.
+- Prevenção de clipping.
+- Descarte adequado de fontes finalizadas.
+- Ausência de loops duplicados.
+- Ausência de múltiplos AudioContexts desnecessários.
+
+Utilizar compressor ou limitador apropriado para reduzir picos sonoros.
+
+Não apresentar essa proteção como garantia de segurança auditiva absoluta.
+
+O volume padrão deverá ser moderado, considerando a execução em computadores de laboratório escolar.
+
+## 8. Autoplay e compatibilidade
+
+Respeitar as políticas de autoplay dos navegadores.
+
+O áudio deverá ser desbloqueado mediante interação válida do usuário.
+
+Exemplos:
+
+- Clique no menu.
+- Clique em Jogar.
+- Interação com configurações.
+- Entrada válida por teclado.
+
+Garantir:
+
+- Ausência de exceções não tratadas quando o AudioContext estiver suspenso.
+- Inicialização idempotente.
+- Retomada segura.
+- Funcionamento sem áudio caso o navegador não ofereça suporte.
+- Continuidade do gameplay caso uma fonte sonora falhe.
+
+O jogo não deverá depender da disponibilidade de áudio para iniciar ou finalizar uma partida.
+
+## 9. Trilha sonora do menu principal
+
+Implementar uma trilha original de suspense.
+
+Características:
+
+- Atmosfera sombria.
+- Frequências graves moderadas.
+- Camadas ambientais.
+- Notas esparsas.
+- Ritmo lento.
+- Ausência de melodias excessivamente alegres.
+- Ausência de repetições curtas e irritantes.
+
+A trilha deverá:
+
+- Iniciar após desbloqueio do áudio.
+- Permanecer durante a navegação apropriada.
+- Não reiniciar a cada clique.
+- Possuir fade-in.
+- Possuir fade-out ao iniciar a partida.
+- Retornar corretamente após voltar ao menu.
+
+Utilizar transições suaves entre menu, seleção de personagem e início da partida.
+
+Preservar a transição líquida cinematográfica existente.
+
+## 10. Ambiente sonoro da escola
+
+Criar uma atmosfera sonora de escola abandonada durante a noite.
+
+Sons sugeridos:
+
+- Vento distante.
+- Ruído ambiental grave.
+- Rangidos ocasionais.
+- Pequenos ruídos metálicos.
+- Ruídos distantes de estruturas.
+- Zumbido elétrico quando apropriado.
+
+Utilizar variações controladas.
+
+Evitar sons aleatórios excessivamente frequentes.
+
+Não produzir ruídos que confundam permanentemente o jogador sobre a posição do Vigia.
+
+Separar:
+
+- Ambiente decorativo.
+- Sons informativos de gameplay.
+
+Sons ambientais decorativos não deverão gerar estímulos artificiais para a inteligência do Vigia.
+
+## 11. Passos dos personagens
+
+Implementar passos para Lucas e Laura.
+
+Os passos deverão depender do deslocamento real do personagem.
+
+Não utilizar exclusivamente o estado das teclas pressionadas.
+
+Quando o jogador pressionar uma tecla contra uma parede sem se deslocar, não deverá produzir passos contínuos.
+
+Diferenciar:
+
+- Caminhada.
+- Corrida.
+- Personagem parado.
+- Personagem escondido.
+
+Parâmetros iniciais sugeridos:
+
+| Estado | Intervalo aproximado |
+|---|---|
+| Caminhada | 380–480 ms |
+| Corrida | 230–300 ms |
+| Parado | Sem passos |
+| Oculto | Sem passos |
+
+Adaptar os intervalos às velocidades e animações reais.
+
+Adicionar pequenas variações de intensidade e timbre.
+
+Não gerar uma nova fonte sonora a cada frame.
+
+Preservar os eventos auditivos utilizados pela IA.
+
+O volume reproduzido para o usuário não deverá alterar o alcance auditivo do Vigia.
+
+## 12. Áudio espacial do Vigia
+
+Implementar sons de passos específicos do Vigia.
+
+Características:
+
+- Passos mais pesados.
+- Timbre grave.
+- Cadência coerente com sua velocidade.
+- Intensidade dependente da distância.
+- Posicionamento estéreo.
+- Atenuação por obstáculos.
+
+Utilizar as coordenadas reais do jogador e do Vigia.
+
+A intensidade deverá diminuir progressivamente com a distância.
+
+O posicionamento estéreo deverá indicar aproximadamente se o Vigia está à esquerda ou à direita do jogador.
+
+Utilizar StereoPannerNode quando disponível, com fallback mono.
+
+Considerar:
+
+- Distância entre entidades.
+- Diferença horizontal.
+- Paredes.
+- Portas fechadas.
+- Portas abertas.
+
+Utilizar uma aproximação simples de oclusão acústica, reutilizando contratos geométricos existentes quando apropriado.
+
+Não implementar simulação acústica tridimensional complexa.
+
+Evitar recalcular a oclusão a cada frame.
+
+Suavizar mudanças de volume e posicionamento para evitar estalos.
+
+O Vigia não deverá emitir passos enquanto estiver parado.
+
+Durante pausa, captura ou encerramento da sessão, interromper os passos.
+
+## 13. Sistema dinâmico de tensão
+
+Implementar um nível de tensão normalizado.
+
+Exemplo conceitual:
+
+```typescript
+type TensionLevel = number; // intervalo de 0 a 1
+```
+
+A tensão poderá considerar:
+
+- Distância do Vigia.
+- Estado comportamental do Vigia.
+- Perseguição ativa.
+- Nível de agressividade.
+- Contato visual confirmado.
+- Perda recente de contato.
+- Restauração da energia.
+
+A tensão deverá aumentar e diminuir suavemente.
+
+Não alterar instantaneamente o volume de todas as camadas.
+
+Evitar que o sistema sonoro revele a localização exata do Vigia quando ele estiver distante, oculto e sem estímulos perceptíveis.
+
+A tensão deverá orientar:
+
+- Batimentos cardíacos.
+- Camadas musicais.
+- Intensidade ambiental.
+- Respiração.
+- Efeitos cinematográficos discretos.
+
+O TensionSystem deverá ser testável independentemente da reprodução de áudio.
+
+Não modificar a FSM do Vigia apenas para atender ao sistema de tensão.
+
+## 14. Batimentos cardíacos
+
+Implementar um efeito sonoro progressivo de batimentos cardíacos.
+
+Referências iniciais:
+
+| Situação | Frequência sonora sugerida |
+|---|---|
+| Exploração segura | Desativado ou discreto |
+| Vigia próximo | 75–95 BPM |
+| Investigação próxima | 95–115 BPM |
+| Perseguição | 120–150 BPM |
+| Fuga após perseguição | Redução gradual |
+
+Esses valores representam ritmo de um efeito sonoro, não uma simulação médica.
+
+O efeito deverá:
+
+- Possuir timbre grave e orgânico.
+- Utilizar envelopes suaves.
+- Aumentar progressivamente.
+- Diminuir progressivamente.
+- Não competir excessivamente com os passos.
+- Não produzir clipping.
+- Parar durante pausa e encerramento.
+- Ser controlado pelas configurações de áudio.
+
+Evitar batimentos excessivamente altos ou permanentes.
+
+## 15. Respiração e esforço físico
+
+Integrar efeitos de respiração ao sistema de stamina.
+
+Comportamentos:
+
+- Stamina elevada: respiração ausente ou discreta.
+- Corrida prolongada: respiração perceptível.
+- Stamina baixa: respiração mais intensa.
+- Recuperação: redução gradual.
+- Personagem parado e recuperado: interromper efeito.
+- Personagem escondido: respiração discreta, quando apropriado.
+
+A respiração não deverá alterar as regras atuais de stamina.
+
+Não introduzir novos estímulos auditivos para o Vigia sem decisão documentada.
+
+## 16. Trilha dinâmica de perseguição
+
+Implementar camadas musicais dependentes do perigo.
+
+Estados conceituais:
+
+- EXPLORATION.
+- TENSION.
+- CHASE.
+- RECOVERY.
+
+Esses estados são sonoros e não substituem a FSM do Vigia.
+
+Durante exploração:
+
+- Ambiente sonoro discreto.
+- Trilha mínima.
+
+Durante tensão:
+
+- Introdução de camadas graves.
+- Aumento gradual de intensidade.
+
+Durante perseguição:
+
+- Ritmo mais acelerado.
+- Camadas de suspense.
+- Batimentos cardíacos.
+- Ênfase na sensação de urgência.
+
+Após perder o Vigia:
+
+- Reduzir gradualmente a intensidade.
+- Preservar tensão durante um pequeno intervalo.
+- Retornar à exploração quando apropriado.
+
+Utilizar crossfade ou mixagem progressiva.
+
+Evitar iniciar e destruir trilhas repetidamente quando a FSM alternar rapidamente entre estados.
+
+Não reiniciar a música a cada atualização de percepção.
+
+## 17. Efeitos sonoros de interação
+
+Implementar efeitos para eventos reais do gameplay.
+
+| Evento | Efeito sugerido |
+|---|---|
+| Abrir porta | Rangido curto |
+| Fechar porta | Impacto de madeira ou metal |
+| Porta trancada | Maçaneta ou trava |
+| Coletar chave | Som metálico discreto |
+| Coletar lanterna | Som de coleta |
+| Coletar pilha | Som curto |
+| Coletar fusível | Som de componente metálico |
+| Ler bilhete | Papel |
+| Abrir inventário | Interface discreta |
+| Entrar em esconderijo | Movimento de armário |
+| Sair de esconderijo | Movimento de armário |
+| Concluir objetivo | Sinal sonoro discreto |
+
+Reutilizar os eventos existentes.
+
+Não reproduzir sons de sucesso quando uma ação for rejeitada.
+
+Não emitir efeitos duplicados para a mesma interação.
+
+Aplicar cooldown quando necessário.
+
+## 18. Efeitos sonoros da lanterna
+
+Preservar integralmente as correções BUG-IMP04-001 e BUG-IMP04-002.
+
+Adicionar:
+
+- Clique ao ligar.
+- Clique ao desligar.
+- Som discreto de reposição de bateria.
+- Aviso de bateria baixa.
+- Som de desligamento por esgotamento.
+
+O aviso de bateria baixa deverá:
+
+- Ser moderado.
+- Não repetir a cada frame.
+- Possuir limiar e cooldown configuráveis.
+- Não reproduzir enquanto a lanterna estiver desligada, salvo regra existente documentada.
+
+Não introduzir falhas aleatórias de iluminação nesta etapa.
+
+Não modificar:
+
+- Origem do feixe.
+- Direcionamento pelo mouse.
+- Alcance.
+- Abertura.
+- Intensidade.
+- Raycasting.
+- Oclusão.
+- Consumo de bateria.
+
+## 19. Restauração da energia
+
+Ao instalar o fusível e restaurar a energia:
+
+1. Reproduzir som de acionamento elétrico.
+2. Introduzir ruído de relé ou circuito.
+3. Executar uma transição sonora breve.
+4. Atualizar o ambiente sonoro.
+5. Refletir a agressividade progressiva do Vigia.
+6. Preservar a iluminação e as regras existentes.
+
+O evento deverá ocorrer uma única vez por restauração válida.
+
+Não alterar as condições de vitória.
+
+Não criar novos objetivos obrigatórios.
+
+Evitar flashes rápidos e repetitivos.
+
+## 20. Jumpscare cinematográfico
+
+Implementar uma sequência cinematográfica curta após captura válida.
+
+Utilizar exclusivamente os assets existentes do Vigia e efeitos programáticos.
+
+Não gerar novos sprites.
+
+Não adicionar violência gráfica.
+
+A sequência deverá ser acionada somente após confirmação autoritativa de derrota pelo GameSessionManager.
+
+Fluxo conceitual:
+
+```text
+CAPTURE confirmada
+        |
+        v
+Bloqueio da simulação
+        |
+        v
+Sequência cinematográfica
+        |
+        v
+Impacto audiovisual
+        |
+        v
+Escurecimento
+        |
+        v
+Game Over
+```
+
+O estado terminal da partida deverá ser confirmado imediatamente.
+
+A sequência cinematográfica não deverá atrasar a confirmação da derrota nem permitir que a partida continue em segundo plano.
+
+### 20.1. Fases sugeridas
+
+| Fase | Duração inicial |
+|---|---:|
+| Bloqueio e preparação | 150 ms |
+| Aproximação visual | 350 ms |
+| Impacto audiovisual | 250 ms |
+| Escurecimento | 750 ms |
+| Total aproximado | 1500 ms |
+
+Adaptar à arquitetura existente.
+
+### 20.2. Efeitos visuais
+
+Utilizar de forma moderada:
+
+- Zoom rápido.
+- Aproximação do Vigia.
+- Tremor de câmera.
+- Vinheta escura.
+- Distorção discreta.
+- Escurecimento progressivo.
+
+Se a ampliação do sprite existente apresentar limitações visuais, utilizar composição de silhueta ou aproximação de câmera sem modificar o asset.
+
+Preservar a estética pixel art.
+
+Não utilizar flashes estroboscópicos.
+
+Não utilizar alternâncias rápidas entre branco e preto.
+
+Não criar efeitos que dependam de manipulação pesada de pixels a cada frame.
+
+### 20.3. Efeitos sonoros
+
+Utilizar:
+
+- Impacto grave.
+- Crescimento breve de tensão.
+- Ruído de suspense.
+- Interrupção da trilha de perseguição.
+- Silêncio ou redução sonora antes do Game Over.
+
+O jumpscare deverá possuir impacto dramático sem aumento descontrolado de volume.
+
+Não ignorar as configurações de volume.
+
+Não contornar o mute.
+
+### 20.4. Controle de ciclo de vida
+
+Garantir:
+
+- Uma única sequência por derrota.
+- Ausência de capturas duplicadas.
+- Cancelamento seguro ao destruir a cena.
+- Ausência de callbacks órfãos.
+- Ausência de timers duplicados.
+- Ausência de sobreposição com vitória.
+- Ausência de reinício involuntário.
+
+Durante a sequência:
+
+- Jogador sem controle de movimentação.
+- Vigia sem novos cálculos de IA.
+- Cronômetro congelado.
+- Stamina congelada.
+- Bateria congelada.
+- Objetivos congelados.
+
+A sequência cinematográfica deverá utilizar um mecanismo que continue funcionando após o encerramento da simulação de gameplay.
+
+Não congelar o próprio mecanismo responsável pela transição para Game Over.
+
+## 21. Acessibilidade e conforto audiovisual
+
+Respeitar `prefers-reduced-motion`.
+
+Adicionar, se compatível com a tela de configurações existente:
+
+- Controle de intensidade dos efeitos visuais.
+- Opção de reduzir tremores de câmera.
+- Opção de reduzir a intensidade do jumpscare.
+
+Quando os efeitos reduzidos estiverem ativos:
+
+- Substituir zoom agressivo por aproximação suave ou fade.
+- Desativar tremores intensos.
+- Preservar a transição para Game Over.
+- Reduzir o impacto sonoro específico do jumpscare.
+
+A redução dos efeitos não deverá modificar a dificuldade da partida.
+
+O áudio deverá ser opcional.
+
+Não tornar informações essenciais de progressão exclusivamente sonoras.
+
+Considerar uma indicação visual discreta de perigo para jogadores que utilizam o jogo sem áudio, sem revelar a posição exata do Vigia.
+
+## 22. Game Over
+
+Preservar a tela existente:
+
+`game-over-background.png`
+
+Após a sequência cinematográfica:
+
+- Exibir Game Over.
+- Reproduzir uma camada sonora discreta, se apropriado.
+- Preservar os controles funcionais.
+- Permitir Tentar novamente.
+- Permitir Voltar ao menu.
+- Preservar navegação por teclado e mouse.
+
+Não manter a trilha de perseguição tocando sobre o Game Over.
+
+Não reiniciar automaticamente a partida.
+
+Não adicionar ranking.
+
+## 23. Vitória
+
+Preservar a tela existente:
+
+`victory-background.png`
+
+Ao confirmar a vitória:
+
+- Interromper a trilha de perseguição.
+- Interromper os passos do Vigia.
+- Interromper os batimentos cardíacos.
+- Reduzir progressivamente a tensão.
+- Reproduzir um efeito sonoro original de conclusão.
+- Introduzir uma atmosfera breve de alívio.
+
+Evitar trilhas excessivamente alegres ou incompatíveis com a narrativa.
+
+Preservar os controles existentes.
+
+Não adicionar ranking, recordes ou persistência de pontuação.
+
+## 24. Configurações de áudio
+
+Integrar ao settingsStorage existente.
+
+Preservar configurações anteriores.
+
+Adicionar somente os controles necessários, conforme a arquitetura real.
+
+Configurações conceituais:
+
+```typescript
+interface AudioSettings {
+  masterVolume: number;
+  musicVolume: number;
+  ambientVolume: number;
+  sfxVolume: number;
+  uiVolume: number;
+  muted: boolean;
+}
+```
+
+Adaptar ao schema existente.
+
+Utilizar valores normalizados entre 0 e 1 internamente.
+
+A interface poderá apresentar porcentagens de 0 a 100.
+
+Valores iniciais sugeridos, caso ainda não existam:
+
+| Canal | Volume |
+|---|---:|
+| Master | 60% |
+| Music | 40% |
+| Ambient | 35% |
+| SFX | 65% |
+| UI | 40% |
+
+Preservar preferências já salvas.
+
+Garantir migração segura de configurações antigas.
+
+Validar valores recuperados do armazenamento local.
+
+Tratar valores inválidos, ausentes ou fora dos limites.
+
+As alterações deverão produzir efeito imediato.
+
+O mute deverá silenciar todos os canais sem alterar os valores individuais.
+
+Não utilizar o volume configurado pelo usuário como entrada das regras de percepção do Vigia.
+
+## 25. Pausa, foco e visibilidade da página
+
+Durante pausa:
+
+- Suspender passos.
+- Suspender batimentos cardíacos.
+- Suspender respiração.
+- Suspender progressão musical dependente de gameplay.
+- Suspender timers sonoros de gameplay.
+
+Ao retomar:
+
+- Restaurar o contexto apropriado.
+- Evitar sobreposição de loops.
+- Evitar reprodução acumulada de sons antigos.
+
+Quando a página perder visibilidade:
+
+- Respeitar o comportamento de pausa existente.
+- Evitar áudio contínuo indevido.
+- Evitar duplicação ao recuperar o foco.
+
+Os sons de navegação da interface de pausa poderão permanecer disponíveis, respeitando as configurações.
+
+Não suspender globalmente o AudioContext de forma que impeça indevidamente os efeitos da interface ou das transições.
+
+## 26. Reinício e descarte de recursos
+
+Ao reiniciar uma partida:
+
+- Encerrar fontes sonoras anteriores.
+- Remover listeners associados à sessão anterior.
+- Limpar timers.
+- Limpar efeitos de perseguição.
+- Restaurar tensão inicial.
+- Restaurar ambiente inicial.
+- Restaurar estados sonoros.
+- Preservar configurações do usuário.
+
+Ao retornar ao menu:
+
+- Descartar recursos específicos da partida.
+- Encerrar o áudio do cenário.
+- Restaurar a trilha do menu.
+- Não criar outro AudioContext desnecessariamente.
+
+Garantir compatibilidade com React StrictMode.
+
+Implementar operações de inicialização e descarte idempotentes.
+
+## 27. Desempenho
+
+Considerar os computadores do laboratório escolar.
+
+Evitar:
+
+- Criação de AudioContext a cada interação.
+- Criação de nós sonoros a cada frame.
+- Geração repetida de buffers extensos.
+- Loops sem controle de ciclo de vida.
+- Fontes sonoras acumuladas.
+- Listeners duplicados.
+- Atualizações React a cada frame.
+- Raycasting acústico excessivo.
+- Efeitos gráficos pesados durante perseguição.
+
+Centralizar parâmetros.
+
+Definir limites de simultaneidade por categoria.
+
+Priorizar sons relevantes quando o limite for atingido.
+
+Utilizar frequência controlada para atualizações espaciais e de tensão, inicialmente entre 10 e 20 Hz, quando apropriado.
+
+Utilizar interpolação de parâmetros para suavizar mudanças.
+
+Não declarar desempenho aprovado sem medições reais.
+
+## 28. Diagnóstico em desenvolvimento
+
+Preservar F2, F3, F4, F6 e F7.
+
+Adicionar F8, caso disponível, para diagnóstico sonoro.
+
+Exibir:
+
+- Estado do AudioContext.
+- Volume master.
+- Estado de mute.
+- Volumes dos canais.
+- Estado musical atual.
+- Nível de tensão.
+- Distância do Vigia.
+- Atenuação espacial.
+- Posicionamento estéreo.
+- Oclusão acústica.
+- BPM dos batimentos cardíacos.
+- Fontes sonoras ativas.
+- Loops ativos.
+- Estado da sequência cinematográfica.
+
+Disponibilizar exclusivamente em ambiente de desenvolvimento.
+
+Não exibir essas informações na versão de produção.
+
+## 29. Testes automatizados obrigatórios
+
+Preservar os 84 testes existentes, salvo alterações justificadas.
+
+Adicionar testes comportamentais para os grupos abaixo.
+
+### Grupo A — Configurações
+
+- Volume padrão.
+- Normalização de valores.
+- Valores inválidos.
+- Mute global.
+- Preservação de volumes individuais.
+- Migração de configurações anteriores.
+- Persistência de preferências.
+
+### Grupo B — AudioManager
+
+- Inicialização idempotente.
+- AudioContext suspenso.
+- Desbloqueio por interação válida.
+- Falha de inicialização.
+- Controle independente de canais.
+- Prevenção de loops duplicados.
+- Limite de fontes simultâneas.
+- Descarte de recursos.
+
+### Grupo C — Passos
+
+- Caminhada com deslocamento real.
+- Corrida.
+- Personagem parado.
+- Movimento bloqueado por parede.
+- Personagem oculto.
+- Pausa.
+- Intervalo mínimo entre passos.
+
+### Grupo D — Áudio espacial
+
+- Atenuação por distância.
+- Som à esquerda.
+- Som à direita.
+- Som centralizado.
+- Limites do posicionamento estéreo.
+- Atenuação por parede.
+- Porta fechada.
+- Porta aberta.
+- Fallback mono.
+
+### Grupo E — Tensão
+
+- Exploração segura.
+- Vigia próximo.
+- Investigação.
+- Perseguição.
+- Perda de contato.
+- Recuperação gradual.
+- Limites entre 0 e 1.
+- Reset após reinício.
+
+### Grupo F — Batimentos e respiração
+
+- Ativação por perigo.
+- Aumento progressivo.
+- Redução progressiva.
+- Stamina baixa.
+- Recuperação.
+- Pausa.
+- Encerramento da partida.
+
+### Grupo G — Eventos sonoros
+
+- Porta aberta.
+- Porta trancada.
+- Coleta válida.
+- Coleta rejeitada.
+- Lanterna ligada.
+- Lanterna desligada.
+- Bateria baixa.
+- Cooldown de aviso.
+- Restauração da energia.
+- Ausência de duplicação.
+
+### Grupo H — Jumpscare
+
+- Captura válida inicia sequência.
+- Captura duplicada não inicia nova sequência.
+- Estado terminal confirmado imediatamente.
+- Vitória impede jumpscare.
+- Sequência completa aciona Game Over.
+- Descarte cancela callbacks.
+- Efeitos reduzidos.
+- Mute respeitado.
+- Simulação permanece congelada.
+- Transição continua após congelamento do gameplay.
+
+### Grupo I — Ciclo de vida
+
+- Pausa e retomada.
+- Reinício de partida.
+- Retorno ao menu.
+- Vitória.
+- Derrota.
+- Destruição de cena.
+- Ausência de listeners duplicados.
+- Ausência de fontes órfãs.
+
+Utilizar mocks da Web Audio API quando necessário para testar contratos e ciclo de vida.
+
+Não apresentar testes com mocks como comprovação da qualidade acústica real.
+
+Os testes devem verificar comportamentos e resultados, não apenas a existência de arquivos.
+
+## 30. Validação manual no navegador
+
+Executar quando o ambiente permitir:
+
+| ID | Cenário |
+|---|---|
+| CT-06-01 | Áudio desbloqueado após interação |
+| CT-06-02 | Trilha do menu principal |
+| CT-06-03 | Transição sonora ao iniciar |
+| CT-06-04 | Ambiente sonoro da escola |
+| CT-06-05 | Passos de Lucas |
+| CT-06-06 | Passos de Laura |
+| CT-06-07 | Corrida com passos acelerados |
+| CT-06-08 | Ausência de passos contra parede |
+| CT-06-09 | Passos do Vigia à esquerda |
+| CT-06-10 | Passos do Vigia à direita |
+| CT-06-11 | Atenuação por distância |
+| CT-06-12 | Atenuação por paredes |
+| CT-06-13 | Batimentos cardíacos progressivos |
+| CT-06-14 | Respiração durante corrida |
+| CT-06-15 | Trilha de perseguição |
+| CT-06-16 | Redução sonora após fuga |
+| CT-06-17 | Sons de portas |
+| CT-06-18 | Sons de coleta |
+| CT-06-19 | Sons da lanterna |
+| CT-06-20 | Aviso de bateria baixa |
+| CT-06-21 | Restauração da energia |
+| CT-06-22 | Jumpscare |
+| CT-06-23 | Transição para Game Over |
+| CT-06-24 | Reinício após derrota |
+| CT-06-25 | Vitória e efeito sonoro |
+| CT-06-26 | Volume master |
+| CT-06-27 | Controle individual dos canais |
+| CT-06-28 | Mute global |
+| CT-06-29 | Efeitos reduzidos |
+| CT-06-30 | Pausa e retomada |
+| CT-06-31 | Perda de foco |
+| CT-06-32 | Retorno ao menu |
+| CT-06-33 | Três partidas consecutivas |
+| CT-06-34 | Ausência de clipping perceptível |
+| CT-06-35 | Diagnóstico F8 |
+| CT-06-36 | Desempenho durante perseguição |
+| CT-06-37 | Funcionamento sem áudio |
+| CT-06-38 | Funcionamento offline após build |
+
+Se não houver navegador disponível, registrar explicitamente os cenários como NÃO VERIFICADOS.
+
+Não considerar áudio, qualidade acústica, jumpscare ou desempenho aprovados apenas porque o build foi concluído.
+
+## 31. Critérios de aceitação
+
+- CA-06-01: gerenciador de áudio centralizado.
+- CA-06-02: ausência de AudioContexts duplicados.
+- CA-06-03: canais independentes.
+- CA-06-04: mute funcional.
+- CA-06-05: autoplay tratado.
+- CA-06-06: trilha do menu.
+- CA-06-07: ambiente sonoro.
+- CA-06-08: passos dos personagens.
+- CA-06-09: passos do Vigia.
+- CA-06-10: posicionamento estéreo.
+- CA-06-11: atenuação por distância.
+- CA-06-12: oclusão acústica.
+- CA-06-13: tensão dinâmica.
+- CA-06-14: batimentos cardíacos.
+- CA-06-15: respiração.
+- CA-06-16: trilha de perseguição.
+- CA-06-17: transições sonoras suaves.
+- CA-06-18: efeitos de interação.
+- CA-06-19: efeitos da lanterna.
+- CA-06-20: restauração da energia.
+- CA-06-21: jumpscare funcional.
+- CA-06-22: sequência cinematográfica única.
+- CA-06-23: simulação congelada após captura.
+- CA-06-24: Game Over preservado.
+- CA-06-25: vitória preservada.
+- CA-06-26: configurações persistentes.
+- CA-06-27: efeitos reduzidos.
+- CA-06-28: ausência de flashes estroboscópicos.
+- CA-06-29: pausa integrada.
+- CA-06-30: reinício seguro.
+- CA-06-31: retorno ao menu seguro.
+- CA-06-32: ausência de recursos órfãos.
+- CA-06-33: diagnóstico DEV.
+- CA-06-34: funcionamento offline.
+- CA-06-35: ausência de dependências externas em runtime.
+- CA-06-36: regras de percepção do Vigia preservadas.
+- CA-06-37: correções anteriores da lanterna preservadas.
+- CA-06-38: ausência de regressões nos objetivos.
+- CA-06-39: testes anteriores preservados.
+- CA-06-40: novos testes aprovados.
+- CA-06-41: TypeScript sem erros.
+- CA-06-42: ESLint sem erros ou avisos.
+- CA-06-43: build aprovado.
+- CA-06-44: validação audiovisual no navegador.
+- CA-06-45: desempenho avaliado.
+
+Classificar cada critério como:
+
+- APROVADO.
+- PARCIALMENTE APROVADO.
+- REPROVADO.
+- NÃO VERIFICADO.
+
+Apresentar evidências para cada classificação.
+
+## 32. Documentação obrigatória
+
+Criar:
+
+- docs/AUDIO-SYSTEM.md
+- docs/CINEMATIC-SYSTEM.md
+- docs/IMP-06-REPORT.md
+
+Atualizar, conforme necessário:
+
+- docs/GAME-SPEC.md
+- docs/ARCHITECTURE.md
+- docs/IMPLEMENTATION-ROADMAP.md
+- docs/ASSET-MANIFEST.md
+
+Documentar:
+
+- Arquitetura do áudio.
+- Canais.
+- Mixagem.
+- Geração procedural.
+- Origem e licença de eventuais assets.
+- Áudio espacial.
+- Oclusão acústica.
+- Sistema de tensão.
+- Batimentos cardíacos.
+- Trilha dinâmica.
+- Eventos sonoros.
+- Configurações.
+- Sequência cinematográfica.
+- Acessibilidade.
+- Ciclo de vida.
+- Diagnóstico.
+- Limitações conhecidas.
+
+## 33. Relatório final
+
+O relatório IMP-06 deverá apresentar:
+
+1. Baseline encontrado.
+2. Diagnóstico do sistema de áudio anterior.
+3. Plano executado.
+4. Arquitetura implementada.
+5. Arquivos criados.
+6. Arquivos modificados.
+7. Sons implementados.
+8. Técnicas de geração sonora.
+9. Origem e licença dos assets, quando aplicável.
+10. Configuração dos canais.
+11. Parâmetros de áudio espacial.
+12. Regras de tensão.
+13. Configuração dos batimentos cardíacos.
+14. Integração com o Vigia.
+15. Integração com stamina.
+16. Integração com lanterna.
+17. Sequência de jumpscare.
+18. Duração final da sequência.
+19. Configurações de acessibilidade.
+20. Integração com pausa.
+21. Integração com vitória e derrota.
+22. Estratégia de descarte de recursos.
+23. Testes anteriores.
+24. Novos testes.
+25. Resultado final da suíte.
+26. Resultado do TypeScript.
+27. Resultado do ESLint.
+28. Resultado do build.
+29. Critérios de aceitação.
+30. Validação manual.
+31. Evidências de desempenho.
+32. Riscos e limitações.
+33. Pendências para IMP-07.
+
+Executar as verificações finais utilizando os scripts reais do projeto.
+
+Não omitir falhas.
+
+Não inventar evidências de execução no navegador.
+
+Não declarar qualidade sonora aprovada sem reprodução e avaliação efetiva.
+
+Ao finalizar a IMP-06, interromper a implementação e aguardar autorização explícita para iniciar a IMP-07.
+
+**Não iniciar a próxima etapa automaticamente.**

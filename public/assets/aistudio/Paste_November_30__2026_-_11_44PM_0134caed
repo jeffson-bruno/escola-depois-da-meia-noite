@@ -1,0 +1,2884 @@
+# PROMPT-04 — MECÂNICAS DE SOBREVIVÊNCIA, LANTERNA, INVENTÁRIO, OBJETIVOS, REMOÇÃO DO RANKING E TRANSIÇÕES CINEMATOGRÁFICAS
+
+## 1. PAPEL E CONTEXTO
+
+Continue atuando como engenheiro de software sênior, arquiteto de software, Game Developer e Game Designer, especialista em:
+
+- TypeScript.
+- React.
+- Phaser 3.
+- Arcade Physics.
+- Vite.
+- Pixel Art.
+- Jogos de terror e sobrevivência.
+- Iluminação dinâmica.
+- Sistemas de inventário.
+- Gerenciamento de estados.
+- Animações procedurais.
+- Game Design.
+- Testes automatizados.
+
+Estamos desenvolvendo o jogo:
+
+**A Escola Depois da Meia-Noite**
+
+Projeto acadêmico destinado à Feira das Profissões do CETI Miguel Arcoverde, Curso Técnico em Desenvolvimento de Sistemas, Turma 3º Ano B, Brasileira — Piauí.
+
+Esta execução corresponde exclusivamente à:
+
+**IMP-04 — Mecânicas de Sobrevivência, Lanterna, Inventário, Objetivos, Remoção do Ranking e Transições Cinematográficas.**
+
+Continue utilizando:
+
+- Spec Driven Development (SDD).
+- Research–Plan–Implement (RPI).
+- Desenvolvimento incremental.
+- Clean Code.
+- Separação de responsabilidades.
+- Testes automatizados.
+- Validação de regressão.
+
+Não recrie o projeto.
+
+Não substitua a arquitetura existente.
+
+Não gere novos assets gráficos.
+
+Não avance automaticamente para a IMP-05.
+
+---
+
+## 2. ESTADO ATUAL DO PROJETO
+
+As etapas IMP-01, IMP-02 e IMP-03 foram implementadas.
+
+O último relatório técnico apresentou:
+
+- React 19.
+- TypeScript 5.
+- Phaser 3.90.0.
+- Vite.
+- Tailwind CSS.
+- 17 assets gráficos integrados.
+- Menu principal.
+- Seleção de Lucas e Laura.
+- Introdução narrativa.
+- Movimentação WASD e setas.
+- Corrida com Shift.
+- Animações IDLE, WALK e RUN.
+- Câmera dinâmica.
+- Pausa e reinício.
+- Mapa de 1672 × 941 pixels.
+- 93 corpos de colisão estáticos.
+- 8 portas e portões dinâmicos.
+- 10 ambientes mapeados.
+- Grade de navegação de 8 × 8 pixels.
+- 24.662 células de navegação.
+- Algoritmo A*.
+- Iluminação ambiental noturna.
+- Raycasting para bloqueio de visão.
+- Sistema de interação contextual com E.
+- Modo de depuração F2, F3 e F4.
+- 43 testes automatizados aprovados em 11 arquivos.
+- TypeScript sem erros.
+- ESLint sem erros ou avisos.
+- Build de produção aprovado.
+
+A escola escura foi observada pelo responsável pelo projeto durante a execução no preview.
+
+A validação completa das colisões, portas e demais comportamentos físicos ainda não foi comprovada por testes automatizados em navegador.
+
+Não trate essa limitação como resolvida sem evidências.
+
+---
+
+## 3. NOVAS DECISÕES DE PRODUTO
+
+As seguintes decisões foram aprovadas pelo responsável pelo projeto.
+
+### DEC-04-01 — Remoção definitiva do ranking
+
+O jogo não possuirá ranking, classificação competitiva, tabela de recordes ou histórico de melhores jogadores.
+
+O ranking deverá ser removido da aplicação e da documentação vigente.
+
+### DEC-04-02 — Transição cinematográfica líquida
+
+O jogo deverá possuir uma transição visual semelhante a tinta preta ou uma sombra sobrenatural líquida invadindo a tela.
+
+A transição deverá ocorrer obrigatoriamente:
+
+1. Ao clicar em Jogar no menu principal.
+2. Ao iniciar efetivamente a partida após a seleção de personagem e introdução narrativa.
+
+### DEC-04-03 — Progressão orientada à sobrevivência
+
+A experiência será centrada em:
+
+- Exploração.
+- Suspense.
+- Gerenciamento de recursos.
+- Resolução de objetivos.
+- Sobrevivência.
+- Fuga da escola.
+
+Não haverá combate.
+
+### DEC-04-04 — Implementação do Vigia
+
+O Vigia permanece reservado para a IMP-05.
+
+Não implemente sua inteligência artificial nesta etapa.
+
+A IMP-04 deverá preparar os contratos e eventos necessários para sua futura integração.
+
+---
+
+## 4. OBJETIVOS DA IMP-04
+
+Ao concluir esta etapa, o jogador deverá conseguir:
+
+1. Acessar o menu principal sem a opção Ranking.
+2. Clicar em Jogar e visualizar a transição líquida.
+3. Selecionar Lucas ou Laura.
+4. Visualizar a introdução narrativa.
+5. Iniciar a partida com uma transição cinematográfica.
+6. Acordar na Sala de Aula 01.
+7. Encontrar e coletar a lanterna.
+8. Ligar e desligar a lanterna.
+9. Direcionar o feixe luminoso com o mouse.
+10. Gerenciar a bateria.
+11. Encontrar pilhas.
+12. Recarregar a lanterna.
+13. Caminhar e correr.
+14. Consumir e recuperar stamina.
+15. Coletar itens necessários.
+16. Consultar o inventário.
+17. Encontrar a chave da diretoria.
+18. Desbloquear a diretoria.
+19. Encontrar a chave do portão.
+20. Encontrar o fusível.
+21. Restabelecer a energia elétrica.
+22. Utilizar esconderijos.
+23. Acompanhar os objetivos.
+24. Desbloquear o portão principal.
+25. Atravessar a região de saída.
+26. Concluir a partida.
+27. Visualizar a tela de vitória.
+28. Reiniciar ou retornar ao menu.
+
+A partida deverá possuir um ciclo completo de progressão, mesmo que ainda não exista a ameaça do Vigia.
+
+---
+
+## 5. IMP-04A — RESEARCH OBRIGATÓRIO
+
+Antes de modificar qualquer arquivo, leia:
+
+- README.md
+- docs/GAME-SPEC.md
+- docs/ARCHITECTURE.md
+- docs/ASSET-MANIFEST.md
+- docs/IMPLEMENTATION-ROADMAP.md
+- docs/IMP-01-REPORT.md
+- docs/IMP-02-REPORT.md
+- docs/IMP-03-REPORT.md
+- docs/MAP-LAYOUT.md
+- docs/COLLISION-SYSTEM.md
+- docs/NAVIGATION-SYSTEM.md
+- docs/LIGHTING-SYSTEM.md
+
+Inspecione os módulos existentes:
+
+- src/App.tsx
+- src/screens/
+- src/game/PhaserHost.tsx
+- src/game/scenes/PreloadScene.ts
+- src/game/scenes/SchoolScene.ts
+- src/game/entities/Player.ts
+- src/game/entities/Door.ts
+- src/game/entities/doorModel.ts
+- src/game/config/
+- src/game/types/
+- src/game/systems/
+- tests/
+- public/assets/
+
+Inspecione especialmente:
+
+- InteractionSystem.
+- CollisionSystem.
+- NavigationGrid.
+- LightingSystem.
+- LightingModel.
+- DoorModel.
+- GameScreen.
+- MainMenuScreen.
+- CharacterSelectionScreen.
+- IntroductionScreen.
+
+Localize todos os módulos associados ao ranking, recordes e armazenamento local de pontuações.
+
+Identifique também os mecanismos existentes de comunicação entre React e Phaser.
+
+Execute o baseline:
+
+```bash
+npm run typecheck
+npm run lint
+npm run test
+npm run build
+```
+
+Registre os resultados reais.
+
+A expectativa inicial é preservar os 43 testes existentes, exceto testes exclusivamente relacionados ao ranking, cuja remoção ou substituição deverá ser justificada.
+
+Não prossiga sobre regressões críticas sem investigá-las.
+
+---
+
+## 6. AUDITORIA DAS PENDÊNCIAS DA IMP-03
+
+Antes de adicionar novas mecânicas, verifique:
+
+1. Alinhamento das colisões com o mapa.
+2. Corpo físico dos pés do jogador.
+3. Colisões com paredes internas.
+4. Colisões com móveis.
+5. Passagens entre ambientes.
+6. Funcionamento das portas.
+7. Sincronização visual e física das portas.
+8. Iluminação ambiental.
+9. Bloqueio de visão.
+10. Conectividade dos ambientes.
+
+Na última captura enviada pelo responsável pelo projeto, o personagem aparece parcialmente sobreposto a uma estante próxima da parede do laboratório.
+
+Investigue se isso corresponde a:
+
+- Sobreposição visual coerente com a perspectiva top-down.
+- Problema de profundidade.
+- Collider desalinhado.
+- Corpo físico incorretamente posicionado.
+- Ausência de camada foreground.
+
+Não altere indiscriminadamente todos os colliders.
+
+Corrija somente problemas identificados.
+
+A iluminação ambiental apresenta bandas radiais perceptíveis.
+
+Avalie a possibilidade de suavizar essas bandas sem comprometer o desempenho ou remover o bloqueio de visão por paredes.
+
+Não substitua o sistema de iluminação funcional por uma solução incompatível.
+
+---
+
+## 7. IMP-04B — REMOÇÃO DEFINITIVA DO RANKING
+
+### 7.1. Novo menu principal
+
+O menu principal deverá possuir:
+
+- JOGAR.
+- CONFIGURAÇÕES.
+- CRÉDITOS.
+
+Preserve a identidade visual, o logotipo, o cenário de fundo e os efeitos existentes.
+
+Reorganize os botões para evitar espaços vazios deixados pela remoção do ranking.
+
+Não adicione novas opções sem necessidade.
+
+### 7.2. Remoção funcional
+
+Identifique e remova, quando exclusivamente associados ao ranking:
+
+- Botões.
+- Telas.
+- Componentes.
+- Estados de navegação.
+- Rotas.
+- Serviços.
+- Tipagens.
+- Constantes.
+- Funções.
+- Hooks.
+- Eventos.
+- Testes.
+- Persistência de pontuações.
+- Referências na documentação vigente.
+
+Não mantenha uma tela de ranking acessível por caminhos alternativos.
+
+Não apenas esconda o botão utilizando CSS.
+
+### 7.3. Persistência local
+
+Preserve os dados locais associados às configurações do jogador.
+
+Exemplos:
+
+- Volume.
+- Preferências gráficas.
+- Preferências de controles.
+- Configurações de acessibilidade.
+
+Caso existam chaves de localStorage exclusivamente relacionadas ao ranking, remova somente essas chaves, quando necessário.
+
+Não utilize localStorage.clear().
+
+Não apague configurações ou dados pertencentes a outras funcionalidades.
+
+### 7.4. Tela de vitória
+
+A tela de vitória poderá apresentar:
+
+- Personagem utilizado.
+- Tempo total de sobrevivência.
+- Objetivos concluídos.
+- Mensagem de conclusão.
+
+Essas informações deverão representar exclusivamente a partida atual.
+
+Não registre pontuações.
+
+Não compare jogadores.
+
+Não apresente recordes.
+
+---
+
+## 8. IMP-04C — DARK LIQUID TRANSITION
+
+Implemente um componente reutilizável de transição cinematográfica denominado:
+
+**Dark Liquid Transition**
+
+### 8.1. Conceito visual
+
+A animação deverá simular uma substância escura e sobrenatural que invade a tela.
+
+Características:
+
+- Cor predominantemente preta.
+- Movimento orgânico.
+- Bordas irregulares.
+- Ondulações.
+- Gotas ou extensões semelhantes a tinta.
+- Sensação de escuridão avançando.
+- Cobertura completa da tela.
+- Revelação gradual da próxima tela.
+
+Não utilize apenas um fade preto convencional como implementação principal.
+
+Não utilize GIFs externos.
+
+Não gere novos assets.
+
+Implemente o efeito proceduralmente utilizando React, SVG, CSS ou Canvas 2D, conforme a arquitetura existente.
+
+### 8.2. Estrutura sugerida
+
+```text
+src/
+├── components/
+│   └── transitions/
+│       ├── DarkLiquidTransition.tsx
+│       ├── darkLiquidTransition.css
+│       └── transitionTypes.ts
+└── hooks/
+    └── useScreenTransition.ts
+```
+
+Adapte a estrutura ao projeto real.
+
+Não crie abstrações desnecessárias.
+
+### 8.3. Estados da transição
+
+Utilize uma máquina de estados equivalente a:
+
+```typescript
+type TransitionPhase =
+  | 'IDLE'
+  | 'CLOSING'
+  | 'COVERED'
+  | 'OPENING';
+```
+
+Responsabilidades:
+
+- IDLE: tela normal.
+- CLOSING: líquido escuro invade a tela.
+- COVERED: tela totalmente coberta.
+- OPENING: líquido recua e revela a próxima tela.
+
+A troca efetiva de tela deverá ocorrer enquanto a transição estiver completamente fechada.
+
+### 8.4. Configuração inicial
+
+```typescript
+const TRANSITION_CONFIG = {
+  closingDurationMs: 650,
+  minimumCoveredDurationMs: 200,
+  openingDurationMs: 750,
+  enabled: true
+};
+```
+
+Duração mínima aproximada: 1,6 segundos.
+
+Os valores são ajustáveis mediante justificativa.
+
+### 8.5. Transição do menu principal
+
+Fluxo obrigatório:
+
+```text
+Menu principal
+    ↓
+Clique em JOGAR
+    ↓
+Líquido escuro invade a tela
+    ↓
+Tela completamente preta
+    ↓
+Montagem da seleção de personagens
+    ↓
+Líquido recua
+    ↓
+Seleção de Lucas ou Laura
+```
+
+Não permita que a tela de seleção apareça antes da cobertura completa.
+
+### 8.6. Transição para o início da partida
+
+Fluxo obrigatório:
+
+```text
+Seleção de personagem
+    ↓
+Introdução narrativa
+    ↓
+Iniciar partida
+    ↓
+Transição líquida fecha a tela
+    ↓
+Phaser inicializa
+    ↓
+Assets são carregados
+    ↓
+Mapa e colisões são registrados
+    ↓
+Personagem é criado
+    ↓
+Iluminação inicial é aplicada
+    ↓
+Evento GAME_READY
+    ↓
+Transição líquida revela a partida
+```
+
+O tempo de carregamento não deverá depender exclusivamente de um setTimeout fixo.
+
+A transição deverá aguardar um sinal real de prontidão da cena.
+
+Utilize um evento ou contrato equivalente a GAME_READY, emitido somente quando:
+
+- Assets essenciais estiverem carregados.
+- SchoolScene estiver inicializada.
+- Personagem estiver disponível.
+- Colisões estiverem registradas.
+- Portas estiverem inicializadas.
+- Itens estiverem posicionados.
+- Iluminação estiver aplicada.
+- Estado inicial da sessão estiver pronto.
+
+Não permita exposição temporária do mapa completamente iluminado.
+
+Não permita tela branca durante a troca.
+
+### 8.7. Bloqueio de interações
+
+Durante a transição:
+
+- Bloqueie cliques duplicados.
+- Bloqueie movimentação do jogador.
+- Bloqueie ações de interação.
+- Evite múltiplas montagens do Phaser.
+- Evite navegações concorrentes.
+- Impeça múltiplos inícios de partida.
+
+O cronômetro da partida deverá começar somente após a revelação completa do cenário.
+
+### 8.8. Falhas de carregamento
+
+Caso a cena não possa ser inicializada:
+
+- Não mantenha uma tela preta indefinidamente.
+- Apresente uma mensagem de erro compreensível.
+- Permita retornar ao menu ou tentar novamente.
+- Destrua recursos parcialmente inicializados.
+
+Implemente um timeout de segurança configurável, sem utilizá-lo como substituto do evento real de prontidão.
+
+### 8.9. Acessibilidade e desempenho
+
+Respeite prefers-reduced-motion.
+
+Quando a preferência estiver habilitada, permita uma transição simplificada e mais curta.
+
+Evite:
+
+- Animações pesadas em dispositivos modestos.
+- Criação contínua de elementos DOM.
+- Atualização de estado React a cada frame sem necessidade.
+- Listeners não removidos.
+- Timers acumulados.
+
+A transição deverá funcionar corretamente em telas de diferentes resoluções.
+
+### 8.10. Outras transições
+
+Prepare o componente para utilização futura em:
+
+- Reinício.
+- Retorno ao menu.
+- Game Over.
+- Vitória.
+
+Nesta etapa, implemente também a transição para a tela de vitória, caso isso não introduza instabilidade.
+
+Não implemente a lógica de Game Over causada pelo Vigia.
+
+---
+
+## 9. IMP-04D — ARQUITETURA DA SESSÃO DE JOGO
+
+Centralize o estado da partida.
+
+Evite manter estados concorrentes e contraditórios entre React e Phaser.
+
+Estrutura sugerida:
+
+```typescript
+interface GameSessionState {
+  characterId: CharacterId;
+  phase: GamePhase;
+  inventory: InventoryState;
+  flashlight: FlashlightState;
+  stamina: StaminaState;
+  power: PowerState;
+  objectives: ObjectiveState;
+  hiding: HidingState;
+  elapsedTimeMs: number;
+}
+```
+
+Estados possíveis:
+
+```typescript
+type GamePhase =
+  | 'INITIALIZING'
+  | 'PLAYING'
+  | 'PAUSED'
+  | 'VICTORY'
+  | 'GAME_OVER';
+```
+
+Adapte às tipagens existentes.
+
+O Phaser deverá controlar o estado autoritativo da simulação.
+
+O React deverá apresentar informações e emitir comandos discretos.
+
+Não mantenha dois inventários independentes.
+
+Não mantenha dois valores independentes de bateria.
+
+Não mantenha dois cronômetros independentes.
+
+Utilize eventos ou snapshots controlados para sincronizar o HUD.
+
+---
+
+## 10. IMP-04E — SISTEMA DE INVENTÁRIO
+
+Implemente um inventário simples, adequado ao MVP.
+
+Não implemente:
+
+- Peso.
+- Limite de carga.
+- Crafting.
+- Equipamentos complexos.
+- Drag and drop.
+- Comércio.
+- Descarte de itens essenciais.
+
+### 10.1. Identificadores dos itens
+
+Utilize identificadores consistentes com os contratos existentes.
+
+```typescript
+type ItemId =
+  | 'lantern'
+  | 'battery'
+  | 'office_key'
+  | 'gate_key'
+  | 'fuse'
+  | 'note';
+```
+
+Não crie identificadores duplicados para o mesmo item.
+
+Se o projeto já utilizar outros identificadores equivalentes, preserve-os e documente a correspondência.
+
+### 10.2. Catálogo de itens
+
+Cada item deverá possuir:
+
+- Identificador.
+- Nome em português.
+- Descrição.
+- Chave do asset.
+- Tipo.
+- Informação sobre empilhamento.
+- Informação sobre importância para objetivos.
+
+Exemplo:
+
+```typescript
+interface ItemDefinition {
+  id: ItemId;
+  name: string;
+  description: string;
+  assetKey: string;
+  stackable: boolean;
+  questItem: boolean;
+}
+```
+
+### 10.3. Regras de armazenamento
+
+- Lanterna: item único.
+- Chave da diretoria: item único.
+- Chave do portão: item único.
+- Fusível: item único e consumível no quadro elétrico.
+- Pilhas: empilháveis.
+- Bilhetes: itens opcionais, associados à narrativa.
+
+Não permita duplicação de itens únicos.
+
+Não permita quantidade negativa.
+
+Não permita consumir um item inexistente.
+
+### 10.4. Estado inicial
+
+A partida deverá começar com:
+
+- Inventário vazio.
+- Nenhuma chave.
+- Nenhum fusível.
+- Nenhuma pilha.
+- Lanterna não coletada.
+- Energia desligada.
+- Stamina completa.
+
+### 10.5. Interface
+
+O inventário deverá ser apresentado de forma compacta no HUD.
+
+Adicionalmente, permita abrir uma visualização detalhada com a tecla I.
+
+A visualização detalhada deverá apresentar:
+
+- Ícone.
+- Nome.
+- Quantidade.
+- Descrição.
+- Estado do item.
+
+Ao abrir o inventário detalhado, pause a simulação da partida.
+
+Ao fechar, restaure corretamente o estado anterior, sem retomar uma partida que já estava pausada por outro motivo.
+
+Não implemente inventário em tempo real que permita consumo involuntário durante uma futura perseguição.
+
+---
+
+## 11. IMP-04F — ASSETS DOS ITENS
+
+Utilize os assets já existentes.
+
+Asset original:
+
+```text
+public/assets/items/collectibles-spritesheet.png
+```
+
+O spritesheet original contém:
+
+- Lanterna.
+- Pilhas.
+- Chave prateada.
+- Chave dourada.
+- Fusível.
+- Bilhete.
+
+Inspecione o manifesto de assets e os recortes existentes.
+
+Não presuma dimensões ou coordenadas sem verificar os arquivos.
+
+Caso os itens ainda não estejam individualmente recortados, utilize o script de normalização existente ou uma extensão compatível.
+
+Preserve o spritesheet original.
+
+Valide:
+
+- Transparência real.
+- Dimensões.
+- Alinhamento.
+- Recorte.
+- Ausência de elementos adjacentes.
+- Compatibilidade com Phaser.
+- Renderização no HUD React.
+
+Utilize os mesmos assets para os itens no cenário e seus ícones de inventário, quando visualmente adequado.
+
+---
+
+## 12. IMP-04G — POSICIONAMENTO DOS ITENS NO MAPA
+
+Crie uma configuração centralizada para os itens coletáveis.
+
+Estrutura sugerida:
+
+```typescript
+interface ItemSpawnDefinition {
+  id: string;
+  itemId: ItemId;
+  roomId: string;
+  x: number;
+  y: number;
+  quantity: number;
+}
+```
+
+Não espalhe coordenadas arbitrárias por SchoolScene.ts.
+
+### 12.1. Distribuição obrigatória
+
+| Item | Ambiente |
+|---|---|
+| Lanterna | Sala de Aula 01 |
+| Chave da diretoria | Biblioteca |
+| Chave do portão | Diretoria |
+| Fusível | Laboratório de Informática |
+| Pilha 01 | Sala de Aula 02 |
+| Pilha 02 | Biblioteca |
+| Pilha 03 | Laboratório ou outro ambiente acessível |
+| Bilhete inicial | Sala de Aula 01 |
+| Bilhete adicional | Diretoria, opcional |
+
+### 12.2. Regras espaciais
+
+Inspecione:
+
+- mapLayout.ts.
+- collisionConfig.ts.
+- doorConfig.ts.
+- NavigationGrid.
+- Imagem oficial do mapa.
+- Imagem de diagnóstico das colisões.
+
+Todos os itens deverão:
+
+- Estar dentro do ambiente correto.
+- Possuir uma posição visual coerente.
+- Ser alcançáveis pelo jogador.
+- Possuir área válida de interação.
+- Não exigir atravessar paredes.
+- Não exigir atravessar móveis sólidos.
+- Não bloquear passagens.
+- Não aparecer fora do mapa.
+
+Um item poderá ser representado visualmente sobre uma mesa, desde que exista uma posição acessível de interação ao lado dela.
+
+Não considere obrigatoriamente a posição central do sprite como uma célula navegável quando o objeto estiver sobre um móvel.
+
+Valide a existência de uma posição de interação alcançável.
+
+### 12.3. Itens essenciais
+
+Não utilize geração aleatória de posições para itens essenciais nesta versão.
+
+Os itens necessários para concluir a partida deverão possuir posições determinísticas e verificadas.
+
+Não coloque itens essenciais nos banheiros inacessíveis.
+
+Não crie dependências circulares.
+
+Exemplo proibido:
+
+- Chave da diretoria dentro da própria diretoria trancada.
+
+---
+
+## 13. IMP-04H — SISTEMA DE COLETA
+
+Utilize a infraestrutura existente de InteractionSystem.
+
+### 13.1. Comportamento
+
+Ao aproximar-se de um item:
+
+- Exiba uma indicação visual discreta.
+- Exiba o nome do item.
+- Exiba a mensagem de interação.
+
+Exemplos:
+
+- [E] Pegar lanterna.
+- [E] Pegar pilha.
+- [E] Pegar chave da diretoria.
+- [E] Pegar fusível.
+- [E] Ler bilhete.
+
+Ao pressionar E:
+
+1. Valide o alcance.
+2. Valide a linha de visão.
+3. Valide o estado da partida.
+4. Valide a disponibilidade do item.
+5. Adicione o item ao inventário.
+6. Atualize o estado correspondente.
+7. Atualize os objetivos.
+8. Remova ou desative o item do cenário.
+9. Emita feedback visual.
+
+A coleta deverá ser atômica do ponto de vista da lógica do jogo.
+
+Não permita adicionar um item ao inventário sem removê-lo do cenário.
+
+Não permita remover um item essencial sem adicioná-lo corretamente ao inventário.
+
+### 13.2. Alcance
+
+Utilize inicialmente 40 pixels de alcance, seguindo a configuração de interação existente.
+
+Ajuste somente quando necessário.
+
+Não permita coletar itens através de paredes ou portas fechadas.
+
+### 13.3. Prioridade de interação
+
+Quando houver múltiplos objetos próximos:
+
+- Identifique somente interações válidas.
+- Considere distância e linha de visão.
+- Selecione uma interação prioritária.
+- Exiba apenas a ação correspondente.
+
+Evite que pressionar E simultaneamente abra uma porta e colete um item.
+
+### 13.4. Visibilidade dos itens
+
+Os itens deverão respeitar a iluminação ambiental.
+
+Não renderize todos os itens acima da camada de escuridão.
+
+Não revele itens de salas distantes por meio de indicadores permanentes.
+
+Utilize um pequeno destaque visual quando o jogador estiver próximo.
+
+---
+
+## 14. IMP-04I — LANTERNA FUNCIONAL
+
+A lanterna é uma das principais mecânicas do jogo.
+
+### 14.1. Estado
+
+Utilize uma estrutura equivalente a:
+
+```typescript
+interface FlashlightState {
+  collected: boolean;
+  enabled: boolean;
+  battery: number;
+  maxBattery: number;
+  angle: number;
+}
+```
+
+Estado inicial:
+
+```typescript
+{
+  collected: false,
+  enabled: false,
+  battery: 0,
+  maxBattery: 100,
+  angle: 0
+}
+```
+
+Ao coletar a lanterna:
+
+- collected passa a true.
+- battery passa inicialmente a 100.
+- A lanterna permanece desligada até a primeira ativação.
+- O jogador recebe uma instrução contextual.
+
+Mensagem:
+
+"Você encontrou uma lanterna. Pressione F para ligá-la e utilize o mouse para iluminar o caminho."
+
+### 14.2. Ativação
+
+Tecla:
+
+```text
+F — Ligar ou desligar lanterna
+```
+
+A ativação deverá ser rejeitada quando:
+
+- A lanterna ainda não foi coletada.
+- A bateria estiver zerada.
+- O jogo estiver pausado.
+- A partida estiver encerrada.
+- Uma transição estiver em andamento.
+- O jogador estiver escondido.
+
+Utilize acionamento por pressionamento, não repetição contínua da tecla.
+
+### 14.3. Direcionamento pelo mouse
+
+O feixe deverá acompanhar a posição do mouse.
+
+Converta as coordenadas do ponteiro para coordenadas reais do mundo utilizando a câmera do Phaser.
+
+Não utilize diretamente clientX e clientY como coordenadas do cenário.
+
+O ângulo deverá ser calculado a partir da posição do personagem até o ponto do mouse no mundo.
+
+O feixe deverá continuar correto durante:
+
+- Movimento do jogador.
+- Movimento da câmera.
+- Corrida.
+- Zoom.
+- Alteração de resolução.
+
+Caso o mouse esteja indisponível ou fora da área de jogo, preserve uma direção válida, preferencialmente a última direção conhecida.
+
+### 14.4. Formato do feixe
+
+A lanterna deverá produzir um feixe direcional em formato de cone.
+
+Configuração inicial sugerida:
+
+```typescript
+const FLASHLIGHT_CONFIG = {
+  range: 220,
+  coneAngleDegrees: 55,
+  intensity: 0.95,
+  rayCount: 72,
+  batteryDrainPerSecond: 0.55
+};
+```
+
+Os valores espaciais representam unidades do mundo.
+
+Esses parâmetros são iniciais e poderão ser ajustados após validação.
+
+O feixe deverá possuir:
+
+- Região central mais iluminada.
+- Redução gradual da intensidade.
+- Bordas suavizadas.
+- Alcance limitado.
+- Origem próxima do personagem.
+
+Não transforme a lanterna em uma iluminação global.
+
+### 14.5. Bloqueio por obstáculos
+
+Reutilize o sistema de raycasting da IMP-03.
+
+O feixe deverá ser bloqueado por:
+
+- Paredes.
+- Limites físicos opacos.
+- Portas fechadas.
+- Portas trancadas.
+- Obstáculos configurados com blocksVision.
+
+Portas abertas deverão permitir a propagação da luz.
+
+Não ilumine salas através de paredes.
+
+Não crie um segundo sistema de obstáculos contraditório com CollisionSystem.
+
+### 14.6. Composição da iluminação
+
+O sistema deverá combinar:
+
+1. Escuridão ambiental.
+2. Visibilidade mínima ao redor do jogador.
+3. Feixe direcional da lanterna.
+4. Estado da energia elétrica.
+5. Futuras fontes de luz.
+
+Reutilize LightingSystem e LightingModel.
+
+Não substitua a iluminação ambiental pela lanterna.
+
+Quando a lanterna for desligada, a visibilidade mínima deverá continuar funcionando.
+
+### 14.7. Desempenho
+
+Evite:
+
+- Criar novas texturas a cada frame.
+- Criar objetos gráficos continuamente.
+- Reconstruir todos os segmentos do mapa sem necessidade.
+- Raycasting sobre obstáculos distantes irrelevantes.
+- Duplicar RenderTextures desnecessariamente.
+
+Avalie o custo do feixe adicional.
+
+Priorize estabilidade em computadores escolares de capacidade gráfica limitada.
+
+---
+
+## 15. IMP-04J — SISTEMA DE BATERIA
+
+### 15.1. Regras
+
+A bateria deverá variar entre 0 e 100.
+
+Consuma bateria somente quando:
+
+- A lanterna estiver coletada.
+- A lanterna estiver ligada.
+- A partida estiver efetivamente em execução.
+
+Não consuma bateria durante:
+
+- Pausa.
+- Inventário detalhado.
+- Transições.
+- Tela de vitória.
+- Tela de Game Over.
+- Perda de foco quando a simulação estiver pausada.
+
+### 15.2. Consumo
+
+Valor inicial sugerido:
+
+```typescript
+const BATTERY_CONFIG = {
+  maxCharge: 100,
+  drainPerSecond: 0.55,
+  rechargePerBattery: 45,
+  lowBatteryThreshold: 20,
+  criticalBatteryThreshold: 10
+};
+```
+
+O consumo deverá ser baseado no tempo de simulação, não na quantidade de frames.
+
+Exemplo conceitual:
+
+```typescript
+battery -= drainPerSecond * deltaSeconds;
+```
+
+Limite o resultado ao intervalo válido.
+
+### 15.3. Bateria baixa
+
+Quando a bateria atingir 20%:
+
+- Apresente aviso visual discreto.
+- Altere a indicação da bateria no HUD.
+
+Quando atingir 10%:
+
+- Apresente aviso crítico.
+- Permita uma oscilação luminosa sutil e não agressiva.
+
+Não utilize flashes rápidos ou efeitos estroboscópicos.
+
+Quando atingir 0%:
+
+- Desligue automaticamente a lanterna.
+- Preserve a iluminação ambiental.
+- Exiba a mensagem correspondente.
+
+### 15.4. Reposição de bateria
+
+Tecla proposta:
+
+```text
+R — Utilizar pilha
+```
+
+Regras:
+
+- Exigir lanterna coletada.
+- Exigir pelo menos uma pilha.
+- Exigir bateria abaixo do máximo.
+- Consumir exatamente uma unidade.
+- Adicionar até 45 pontos de carga.
+- Limitar a carga a 100.
+- Atualizar inventário e HUD.
+
+Não consuma pilha quando a bateria estiver completamente carregada.
+
+Não permita reposição durante pausa ou transição.
+
+Não utilize a tecla R para reiniciar a partida enquanto ela estiver em execução.
+
+### 15.5. Prevenção de bloqueio de progressão
+
+A ausência de bateria não deverá impedir permanentemente a conclusão da partida.
+
+A visibilidade ambiental mínima deverá permitir exploração.
+
+Os itens essenciais deverão continuar alcançáveis.
+
+Não transforme a bateria em uma condição obrigatória de vitória.
+
+---
+
+## 16. IMP-04K — SISTEMA DE STAMINA
+
+Implemente stamina para limitar a corrida contínua.
+
+### 16.1. Configuração inicial
+
+```typescript
+const STAMINA_CONFIG = {
+  maxStamina: 100,
+  drainPerSecond: 16,
+  recoveryPerSecond: 20,
+  recoveryDelayMs: 1000,
+  minimumSprintStamina: 15
+};
+```
+
+Os valores poderão ser ajustados após testes de jogabilidade.
+
+### 16.2. Consumo
+
+Consuma stamina somente quando:
+
+- Shift estiver pressionado.
+- O jogador estiver efetivamente correndo.
+- Houver deslocamento real.
+- A partida estiver em execução.
+
+Não consuma stamina enquanto o jogador estiver parado.
+
+Não consuma stamina quando estiver pressionando Shift contra uma parede sem conseguir se deslocar.
+
+### 16.3. Esgotamento
+
+Ao atingir zero:
+
+- Interrompa a corrida.
+- Retorne à velocidade de caminhada.
+- Preserve a movimentação.
+- Apresente feedback visual discreto.
+
+Não permita alternância rápida e involuntária entre corrida e caminhada quando a stamina estiver próxima de zero.
+
+Após esgotamento, exija recuperação até o limite mínimo configurado antes de permitir nova corrida.
+
+### 16.4. Recuperação
+
+Recupere stamina quando o jogador não estiver correndo.
+
+Considere o atraso configurado.
+
+A recuperação deverá funcionar durante caminhada ou repouso, conforme a configuração adotada.
+
+Não recupere stamina durante pausa.
+
+### 16.5. Integração futura
+
+Prepare eventos equivalentes a:
+
+```typescript
+PLAYER_STARTED_SPRINT
+PLAYER_STOPPED_SPRINT
+PLAYER_STAMINA_EXHAUSTED
+```
+
+Esses eventos poderão ser utilizados futuramente pelo sistema de ruído e percepção do Vigia.
+
+Não implemente o Vigia nesta etapa.
+
+---
+
+## 17. IMP-04L — CHAVE DA DIRETORIA
+
+A porta office-door deverá iniciar trancada.
+
+Item necessário:
+
+```text
+office_key
+```
+
+Localização da chave:
+
+```text
+Biblioteca
+```
+
+### 17.1. Sem a chave
+
+Ao interagir:
+
+"A porta da diretoria está trancada. Você precisa encontrar a chave."
+
+A porta deverá permanecer:
+
+- Fisicamente bloqueada.
+- Visualmente trancada.
+- Bloqueando navegação.
+- Bloqueando visão.
+
+### 17.2. Com a chave
+
+Ao interagir:
+
+1. Valide a presença de office_key.
+2. Desbloqueie a porta.
+3. Abra a porta.
+4. Atualize a colisão.
+5. Atualize a navegação.
+6. Atualize o bloqueio de visão.
+7. Atualize o estado visual.
+8. Atualize os objetivos.
+
+A chave poderá permanecer no inventário como registro da progressão.
+
+Não permita que fechar novamente a porta a torne trancada sem uma regra explícita.
+
+O estado de desbloqueio deverá permanecer válido até o reinício da partida.
+
+---
+
+## 18. IMP-04M — CHAVE DO PORTÃO PRINCIPAL
+
+Item:
+
+```text
+gate_key
+```
+
+Localização:
+
+```text
+Diretoria
+```
+
+A chave deverá permitir o desbloqueio futuro do portão principal, mas não deverá ser suficiente isoladamente.
+
+Condições obrigatórias:
+
+- Possuir gate_key.
+- Energia elétrica restabelecida.
+
+Se o jogador possuir a chave, mas a energia estiver desligada:
+
+"Você encontrou a chave, mas o mecanismo do portão está sem energia. Restabeleça a eletricidade."
+
+Se a energia estiver restabelecida, mas o jogador não possuir a chave:
+
+"O portão continua trancado. Você precisa encontrar a chave."
+
+Não permita abrir o portão antes de satisfazer ambas as condições.
+
+---
+
+## 19. IMP-04N — FUSÍVEL E QUADRO ELÉTRICO
+
+### 19.1. Fusível
+
+Item:
+
+```text
+fuse
+```
+
+Localização:
+
+```text
+Laboratório de Informática
+```
+
+O jogador deverá coletar o fusível utilizando E.
+
+### 19.2. Quadro elétrico
+
+Crie um objeto interativo dentro da sala elétrica.
+
+Identificador sugerido:
+
+```text
+electrical-panel
+```
+
+Utilize os assets existentes de interactive-objects.png ou os recortes já disponíveis.
+
+Caso o asset frontal não seja adequado ao mapa top-down, utilize-o como ícone contextual e preserve uma representação coerente no cenário.
+
+### 19.3. Interação sem fusível
+
+Mensagem:
+
+"O quadro elétrico está danificado. Está faltando um fusível."
+
+Não permita restabelecer energia.
+
+### 19.4. Interação com fusível
+
+Ao pressionar E:
+
+1. Valide o alcance.
+2. Valide a linha de visão.
+3. Valide a presença do fusível.
+4. Valide que a energia ainda está desligada.
+5. Consuma exatamente um fusível.
+6. Altere o estado de energia.
+7. Atualize a iluminação.
+8. Atualize o quadro elétrico.
+9. Atualize os objetivos.
+10. Emita um evento de progressão.
+
+Evento sugerido:
+
+```typescript
+POWER_RESTORED
+```
+
+Não permita repetir a instalação.
+
+Não consuma itens adicionais após a energia ser restabelecida.
+
+### 19.5. Efeito cinematográfico
+
+Ao restabelecer a energia, apresente um efeito visual breve:
+
+- Iluminação oscilando suavemente.
+- Transição gradual da escuridão.
+- Ativação de luzes ambientais.
+- Mensagem de confirmação.
+
+Não utilize flashes rápidos.
+
+A escola deverá continuar apresentando atmosfera noturna.
+
+Não transforme o cenário em um ambiente diurno completamente iluminado.
+
+### 19.6. Configuração da iluminação restaurada
+
+A IMP-03 reportou opacidade de 0.16 prevista para RESTORED.
+
+Reavalie esse valor.
+
+Sugestão inicial:
+
+```typescript
+const POWER_LIGHTING_CONFIG = {
+  powerOffDarknessOpacity: 0.90,
+  powerRestoredDarknessOpacity: 0.50,
+  restoreTransitionDurationMs: 1200
+};
+```
+
+O estado RESTORED deverá melhorar significativamente a visibilidade, mantendo sombras e suspense.
+
+Ajuste os valores após validação visual.
+
+A lanterna deverá continuar disponível após o restabelecimento da energia.
+
+---
+
+## 20. IMP-04O — SISTEMA DE OBJETIVOS
+
+Implemente um sistema de objetivos orientado por eventos e estado real da partida.
+
+Não utilize apenas uma sequência de textos desconectada das ações do jogador.
+
+### 20.1. Estados
+
+```typescript
+type ObjectiveStatus =
+  | 'PENDING'
+  | 'ACTIVE'
+  | 'COMPLETED';
+```
+
+Estrutura conceitual:
+
+```typescript
+interface ObjectiveDefinition {
+  id: string;
+  title: string;
+  description: string;
+  dependencies: string[];
+}
+```
+
+### 20.2. Objetivos principais
+
+| ID | Objetivo |
+|---|---|
+| OBJ-01 | Encontrar a lanterna |
+| OBJ-02 | Encontrar a chave da diretoria |
+| OBJ-03 | Desbloquear a diretoria |
+| OBJ-04 | Encontrar a chave do portão |
+| OBJ-05 | Encontrar o fusível |
+| OBJ-06 | Restabelecer a energia |
+| OBJ-07 | Desbloquear o portão |
+| OBJ-08 | Escapar da escola |
+
+### 20.3. Progressão flexível
+
+O sistema deverá aceitar uma ordem de exploração parcialmente flexível.
+
+Exemplo:
+
+O jogador poderá encontrar o fusível antes de encontrar a chave da diretoria.
+
+Nesse caso:
+
+- O fusível deverá ser coletado normalmente.
+- O objetivo correspondente deverá reconhecer a coleta.
+- O item deverá permanecer disponível.
+- Não deverá ser necessário coletá-lo novamente.
+- O jogo não deverá entrar em estado inconsistente.
+
+As dependências deverão representar requisitos reais, não uma sequência artificial de tarefas.
+
+### 20.4. Dependências obrigatórias
+
+- Desbloquear a diretoria exige office_key.
+- Coletar a chave do portão exige acesso físico à diretoria.
+- Restabelecer energia exige fusível.
+- Desbloquear o portão exige gate_key e energia restabelecida.
+- Escapar exige portão aberto e travessia da região de saída.
+
+A coleta da lanterna deverá ser o objetivo inicial recomendado, mas não deverá ser uma dependência artificial para todas as outras ações.
+
+### 20.5. Eventos
+
+Utilize eventos equivalentes a:
+
+```typescript
+ITEM_COLLECTED
+ITEM_CONSUMED
+DOOR_UNLOCKED
+DOOR_OPENED
+POWER_RESTORED
+GATE_UNLOCKED
+EXIT_REACHED
+OBJECTIVE_COMPLETED
+```
+
+Adapte os nomes ao padrão existente.
+
+Evite eventos duplicados.
+
+O sistema de objetivos deverá ser idempotente.
+
+Não permita concluir o mesmo objetivo múltiplas vezes.
+
+### 20.6. Interface
+
+Exiba no HUD:
+
+- Objetivo atual recomendado.
+- Progresso geral.
+- Notificação de objetivo concluído.
+
+Exemplo:
+
+```text
+OBJETIVO ATUAL
+
+Encontre a chave da diretoria.
+Explore a biblioteca.
+
+Progresso: 1/8
+```
+
+Não exiba coordenadas exatas dos itens.
+
+Não utilize setas permanentes apontando para todos os objetivos.
+
+Preserve a exploração.
+
+### 20.7. Dicas contextuais
+
+As dicas poderão indicar ambientes.
+
+Exemplos:
+
+- "Talvez exista algo útil na biblioteca."
+- "A chave do portão pode estar na diretoria."
+- "Procure um fusível no laboratório."
+- "O quadro elétrico fica na sala elétrica."
+
+Não utilize mensagens excessivamente longas durante a movimentação.
+
+---
+
+## 21. IMP-04P — BILHETES E NARRATIVA AMBIENTAL
+
+Utilize o asset de bilhete existente.
+
+Os bilhetes deverão fornecer pequenas informações narrativas e pistas.
+
+### 21.1. Bilhete inicial
+
+Sugestão:
+
+"Se você ainda estiver aqui, encontre uma lanterna. A energia caiu novamente. Ouvi passos nos corredores, mas não havia ninguém quando olhei. A chave da diretoria deve estar na biblioteca."
+
+### 21.2. Bilhete da diretoria
+
+Sugestão:
+
+"O mecanismo do portão não funciona sem energia. Há um fusível reserva no laboratório de informática. Encontre-o e verifique o quadro elétrico antes de tentar sair."
+
+### 21.3. Comportamento
+
+Ao ler um bilhete:
+
+- Exiba uma interface legível.
+- Pause a simulação.
+- Permita fechar com Esc ou botão contextual.
+- Preserve o estado anterior da partida.
+
+Os bilhetes não deverão ser obrigatórios para a conclusão do jogo.
+
+Mantenha a narrativa explicitamente fictícia.
+
+Não associe os acontecimentos sobrenaturais a pessoas reais da escola.
+
+---
+
+## 22. IMP-04Q — SISTEMA DE ESCONDERIJOS
+
+Prepare esconderijos funcionais para a futura integração com o Vigia.
+
+### 22.1. Locais
+
+Inspecione o mapa oficial e identifique móveis ou regiões visualmente adequados.
+
+Exemplos possíveis:
+
+- Armários.
+- Estantes com espaço apropriado.
+- Móveis altos.
+- Regiões de ocultação claramente representadas.
+
+Não transforme qualquer mesa ou estante em esconderijo sem coerência visual.
+
+Não utilize os banheiros inacessíveis.
+
+### 22.2. Configuração
+
+Estrutura sugerida:
+
+```typescript
+interface HidingSpotDefinition {
+  id: string;
+  roomId: string;
+  x: number;
+  y: number;
+  interactionRadius: number;
+  exitX: number;
+  exitY: number;
+}
+```
+
+Implemente inicialmente entre três e cinco esconderijos, desde que existam posições realmente adequadas.
+
+Priorize locais distribuídos pelo mapa.
+
+### 22.3. Controles
+
+```text
+H — Esconder-se ou sair do esconderijo
+```
+
+Ao aproximar-se:
+
+"[H] Esconder-se."
+
+Ao entrar:
+
+- Altere o estado lógico para escondido.
+- Interrompa a movimentação.
+- Desligue a lanterna.
+- Ajuste a representação visual.
+- Bloqueie ações incompatíveis.
+- Apresente mensagem contextual.
+
+Ao sair:
+
+- Restaure a visibilidade do personagem.
+- Posicione-o em uma região válida.
+- Restaure a movimentação.
+- Preserve o estado da bateria.
+- Mantenha a lanterna desligada até nova ativação manual.
+
+### 22.4. Estado
+
+```typescript
+interface HidingState {
+  isHidden: boolean;
+  hidingSpotId: string | null;
+}
+```
+
+### 22.5. Segurança espacial
+
+Não permita que o jogador utilize esconderijos para:
+
+- Atravessar paredes.
+- Teletransportar-se para outra sala.
+- Acessar a diretoria trancada.
+- Atravessar o portão.
+- Sair dentro de móveis sólidos.
+
+Valide a posição de saída antes de concluir a ação.
+
+Caso a saída esteja temporariamente bloqueada, preserve o estado escondido e informe o impedimento.
+
+### 22.6. Integração futura
+
+Emita eventos equivalentes a:
+
+```typescript
+PLAYER_ENTERED_HIDING_SPOT
+PLAYER_EXITED_HIDING_SPOT
+```
+
+Não implemente ainda:
+
+- Detecção do esconderijo pelo Vigia.
+- Captura dentro de esconderijos.
+- Busca de armários.
+- Inteligência artificial.
+
+Não trate o estado escondido como invulnerabilidade permanente no contrato futuro.
+
+---
+
+## 23. IMP-04R — HUD DE SOBREVIVÊNCIA
+
+Implemente uma interface compacta, legível e coerente com a estética do jogo.
+
+### 23.1. Elementos obrigatórios
+
+- Identificação do personagem.
+- Barra de stamina.
+- Indicador da bateria.
+- Estado da lanterna.
+- Quantidade de pilhas.
+- Inventário compacto.
+- Objetivo atual.
+- Progresso dos objetivos.
+- Mensagem de interação.
+- Cronômetro discreto.
+
+### 23.2. Organização sugerida
+
+```text
+┌─────────────────────────────────────────────────────────┐
+│ LUCAS                          OBJETIVO ATUAL            │
+│ Stamina: ███████░░░            Encontre a lanterna      │
+│ Lanterna: não coletada         Progresso: 0/8           │
+│                                                         │
+│                                                         │
+│                   CENÁRIO DO JOGO                       │
+│                                                         │
+│                                                         │
+│                  [E] Interagir                          │
+│                                                         │
+│ INVENTÁRIO                              TEMPO 00:00     │
+│ [Lanterna] [Pilha] [Chave] [Fusível]                    │
+└─────────────────────────────────────────────────────────┘
+```
+
+A disposição poderá ser adaptada à interface existente.
+
+### 23.3. Identidade visual
+
+Utilize:
+
+- Fundos escuros translúcidos.
+- Bordas discretas.
+- Tipografia legível.
+- Ícones dos assets existentes.
+- Verde discreto para stamina.
+- Amarelo ou branco para bateria.
+- Vermelho somente para estados críticos.
+- Elementos compatíveis com o estilo Pixel Art.
+
+Evite:
+
+- HUD excessivamente grande.
+- Elementos que cubram corredores.
+- Cores neon incompatíveis.
+- Painéis opacos desnecessários.
+- Excesso de mensagens simultâneas.
+
+### 23.4. Estados condicionais
+
+Antes de coletar a lanterna:
+
+- Exiba "Lanterna não coletada".
+- Não apresente bateria como se estivesse disponível.
+
+Após coletar:
+
+- Exiba carga atual.
+- Exiba estado ligada/desligada.
+
+Quando escondido:
+
+- Exiba indicação de ocultação.
+- Exiba instrução para sair.
+
+Quando a energia for restabelecida:
+
+- Exiba confirmação temporária.
+
+### 23.5. Sincronização
+
+Não atualize toda a árvore React a cada frame do Phaser.
+
+Utilize snapshots ou eventos controlados.
+
+Atualize informações contínuas em uma frequência adequada, preservando a responsividade.
+
+Eventos discretos deverão ser refletidos imediatamente quando necessário.
+
+---
+
+## 24. CONTROLES CONSOLIDADOS
+
+| Tecla | Ação |
+|---|---|
+| W, A, S, D | Movimentação |
+| Setas direcionais | Movimentação alternativa |
+| Shift | Correr |
+| Mouse | Direcionar lanterna |
+| E | Interagir ou coletar |
+| F | Ligar/desligar lanterna |
+| R | Utilizar pilha |
+| I | Abrir/fechar inventário |
+| H | Esconder-se/sair |
+| Esc | Pausar ou fechar interface modal |
+| F2 | Depuração em desenvolvimento |
+| F3 | Grade de navegação em desenvolvimento |
+| F4 | Inspeção de iluminação em desenvolvimento |
+
+Atualize as instruções de controles na interface.
+
+Não permita que os atalhos de depuração estejam disponíveis na produção.
+
+Não permita que Esc feche uma interface e retome indevidamente uma partida que já estava pausada.
+
+---
+
+## 25. IMP-04S — PORTÃO PRINCIPAL E CONDIÇÃO DE VITÓRIA
+
+### 25.1. Desbloqueio
+
+O portão principal deverá permanecer inicialmente trancado.
+
+Identificador existente:
+
+```text
+main-gate
+```
+
+Ao interagir, valide:
+
+```typescript
+const canUnlockGate =
+  hasGateKey &&
+  powerState === 'RESTORED';
+```
+
+Essa expressão representa a regra de negócio, devendo ser integrada ao modelo existente.
+
+### 25.2. Abertura
+
+Quando os requisitos forem satisfeitos:
+
+- Desbloqueie o portão.
+- Abra o portão.
+- Desabilite sua colisão.
+- Atualize sua representação visual.
+- Atualize a navegação.
+- Atualize o bloqueio de visão.
+- Conclua o objetivo de desbloqueio.
+- Ative a região válida de saída.
+
+Mensagem:
+
+"O portão está aberto. Saia da escola!"
+
+### 25.3. Região de saída
+
+Crie uma região física de conclusão após o portão.
+
+A posição deverá ser definida com base no mapa real e nos colliders existentes.
+
+Não invente coordenadas.
+
+A região deverá:
+
+- Estar fisicamente após o portão.
+- Ser alcançável quando o portão estiver aberto.
+- Ser inacessível durante o estado inicial.
+- Não sobrepor áreas internas.
+- Não permitir vitória antecipada.
+
+### 25.4. Condição de vitória
+
+A vitória somente deverá ocorrer quando:
+
+1. O portão estiver desbloqueado.
+2. O portão estiver aberto.
+3. A energia estiver restabelecida.
+4. O jogador possuir a chave necessária ou o desbloqueio estiver validamente registrado.
+5. O jogador atravessar fisicamente a região de saída.
+6. A sessão ainda estiver em execução.
+
+Não acione vitória apenas ao coletar a chave.
+
+Não acione vitória apenas ao restabelecer energia.
+
+Não acione vitória apenas ao abrir o portão.
+
+### 25.5. Encerramento
+
+Ao atingir a saída:
+
+- Interrompa o cronômetro.
+- Interrompa movimentação.
+- Interrompa consumo de bateria.
+- Interrompa consumo e recuperação de stamina.
+- Conclua o objetivo de fuga.
+- Altere a sessão para VICTORY.
+- Emita o resultado da partida uma única vez.
+- Inicie a transição para a tela de vitória.
+
+Não permita múltiplos eventos de vitória.
+
+---
+
+## 26. IMP-04T — TELA DE VITÓRIA
+
+Utilize o asset existente:
+
+```text
+public/assets/backgrounds/victory-background.png
+```
+
+Preserve a imagem oficial.
+
+### 26.1. Conteúdo
+
+Título sugerido:
+
+"VOCÊ SOBREVIVEU"
+
+Mensagem:
+
+"Você conseguiu escapar da escola. Mas algumas perguntas continuarão sem resposta..."
+
+Apresente:
+
+- Personagem escolhido.
+- Tempo total da partida.
+- Quantidade de objetivos concluídos.
+
+Não apresente ranking.
+
+Não apresente recordes.
+
+Não apresente comparação com outros jogadores.
+
+### 26.2. Botões
+
+- JOGAR NOVAMENTE.
+- MENU PRINCIPAL.
+
+Jogar novamente deverá iniciar uma nova sessão com estados limpos, preservando o personagem escolhido.
+
+Menu principal deverá destruir corretamente a sessão anterior.
+
+### 26.3. Assets com textos incorporados
+
+Caso o asset possua elementos visuais ou textos incorporados:
+
+- Inspecione sua composição.
+- Posicione os elementos interativos reais de maneira coerente.
+- Não dependa de botões desenhados na imagem como controles funcionais.
+- Não sobreponha textos duplicados.
+- Preserve a legibilidade.
+
+---
+
+## 27. PREPARAÇÃO PARA O VIGIA — IMP-05
+
+O Vigia ainda não deverá aparecer na partida normal.
+
+Prepare somente contratos de integração.
+
+A futura inteligência artificial deverá conseguir consultar:
+
+- Posição física do jogador.
+- Estado de movimentação.
+- Estado de corrida.
+- Estado escondido.
+- Estado da lanterna.
+- Direção da lanterna.
+- Estado da energia.
+- Objetivos concluídos.
+- Estado das portas.
+- Grade de navegação.
+- Obstáculos que bloqueiam visão.
+- Estado da sessão.
+
+Prepare eventos de gameplay reutilizáveis.
+
+Exemplos:
+
+```typescript
+PLAYER_STARTED_SPRINT
+PLAYER_STOPPED_SPRINT
+PLAYER_INTERACTED
+DOOR_OPENED
+ITEM_COLLECTED
+POWER_RESTORED
+PLAYER_ENTERED_HIDING_SPOT
+PLAYER_EXITED_HIDING_SPOT
+```
+
+Não crie eventos artificiais sem consumidores ou utilidade arquitetural identificada.
+
+Não implemente:
+
+- Patrulhamento.
+- Perseguição.
+- Investigação de ruídos.
+- Captura.
+- Spawn do Vigia.
+- Máquina de estados do inimigo.
+- Dificuldade dinâmica.
+
+Essas funcionalidades pertencem à IMP-05.
+
+---
+
+## 28. PAUSA, CRONÔMETRO E CICLO DE VIDA
+
+### 28.1. Cronômetro
+
+O tempo deverá representar somente a duração efetiva da partida.
+
+Não contabilize:
+
+- Menu.
+- Seleção de personagem.
+- Introdução.
+- Carregamento.
+- Transições.
+- Pausa.
+- Inventário detalhado.
+- Leitura de bilhetes.
+- Tela de vitória.
+
+Utilize uma única fonte autoritativa de tempo.
+
+### 28.2. Pausa
+
+Ao pausar:
+
+- Interrompa a física.
+- Interrompa movimentação.
+- Interrompa consumo de bateria.
+- Interrompa stamina.
+- Interrompa cronômetro.
+- Bloqueie interações.
+- Preserve os estados atuais.
+
+### 28.3. Reinício
+
+Ao reiniciar, restaure:
+
+- Posição inicial.
+- Personagem selecionado.
+- Portas.
+- Colisões.
+- Navegação.
+- Itens coletáveis.
+- Inventário vazio.
+- Lanterna não coletada.
+- Bateria inicial indisponível.
+- Stamina completa.
+- Energia desligada.
+- Objetivos.
+- Quadro elétrico.
+- Esconderijos.
+- Portão trancado.
+- Cronômetro zerado.
+- Estado de vitória desativado.
+
+Não reutilize estados mutáveis da sessão anterior.
+
+### 28.4. Destruição de recursos
+
+Ao retornar ao menu, remova corretamente:
+
+- Instância Phaser.Game.
+- Eventos.
+- Listeners.
+- Timers.
+- Colliders.
+- Texturas temporárias.
+- Objetos de iluminação.
+- Interações.
+- Assinaturas entre React e Phaser.
+- Animações de transição pendentes.
+
+Não duplique Canvas ou instâncias Phaser.
+
+---
+
+## 29. ARQUITETURA SUGERIDA
+
+Adapte a arquitetura existente.
+
+```text
+src/
+├── components/
+│   └── transitions/
+│       └── DarkLiquidTransition.tsx
+├── hooks/
+│   └── useScreenTransition.ts
+├── screens/
+│   ├── MainMenu/
+│   ├── CharacterSelection/
+│   ├── Introduction/
+│   ├── GameScreen/
+│   └── Victory/
+└── game/
+    ├── config/
+    │   ├── itemCatalog.ts
+    │   ├── itemSpawnConfig.ts
+    │   ├── objectiveConfig.ts
+    │   ├── hidingSpotConfig.ts
+    │   ├── lightingConfig.ts
+    │   └── gameBalance.ts
+    ├── entities/
+    │   ├── Player.ts
+    │   ├── Door.ts
+    │   └── CollectibleItem.ts
+    ├── systems/
+    │   ├── inventory/
+    │   ├── flashlight/
+    │   ├── stamina/
+    │   ├── objectives/
+    │   ├── power/
+    │   ├── hiding/
+    │   ├── session/
+    │   ├── collision/
+    │   ├── interaction/
+    │   ├── navigation/
+    │   └── lighting/
+    ├── scenes/
+    │   ├── PreloadScene.ts
+    │   └── SchoolScene.ts
+    └── types/
+```
+
+Essa estrutura é uma referência arquitetural.
+
+Não crie todos os arquivos ou diretórios indiscriminadamente.
+
+Prefira módulos pequenos e coesos.
+
+Não transforme SchoolScene.ts em uma classe responsável por todas as regras de negócio.
+
+Mantenha a lógica de domínio testável independentemente da renderização.
+
+---
+
+## 30. TESTES AUTOMATIZADOS
+
+Preserve os testes anteriores relevantes.
+
+Adicione testes comportamentais para as novas funcionalidades.
+
+### 30.1. Inventário
+
+Teste:
+
+1. Inventário inicial vazio.
+2. Adição de item único.
+3. Rejeição de duplicação de item único.
+4. Empilhamento de pilhas.
+5. Consumo válido.
+6. Rejeição de consumo inexistente.
+7. Quantidades não negativas.
+8. Reinício limpa inventário.
+
+### 30.2. Coleta
+
+Teste:
+
+1. Coleta dentro do alcance.
+2. Rejeição fora do alcance.
+3. Rejeição através de obstáculos.
+4. Rejeição durante pausa.
+5. Item coletado não pode ser coletado novamente.
+6. Item essencial é registrado corretamente.
+7. Posições de interação são alcançáveis.
+
+### 30.3. Lanterna
+
+Teste:
+
+1. Estado inicial indisponível.
+2. Ativação antes da coleta é rejeitada.
+3. Coleta disponibiliza lanterna.
+4. Alternância ligada/desligada.
+5. Bateria zero impede ativação.
+6. Consumo baseado em tempo.
+7. Ausência de consumo quando desligada.
+8. Ausência de consumo durante pausa.
+9. Bateria zerada desliga a lanterna.
+10. Cálculo correto da direção.
+11. Bloqueio do feixe por paredes.
+12. Bloqueio por portas fechadas.
+13. Propagação por portas abertas.
+
+### 30.4. Reposição de bateria
+
+Teste:
+
+1. Reposição consome uma pilha.
+2. Reposição aumenta a carga.
+3. Carga não ultrapassa 100.
+4. Reposição sem pilha é rejeitada.
+5. Reposição com bateria cheia não consome pilha.
+6. Reposição antes da coleta da lanterna é rejeitada.
+
+### 30.5. Stamina
+
+Teste:
+
+1. Estado inicial completo.
+2. Corrida consome stamina.
+3. Caminhada não consome stamina.
+4. Repouso não consome stamina.
+5. Corrida sem deslocamento real não consome stamina.
+6. Recuperação respeita atraso.
+7. Esgotamento impede corrida.
+8. Recuperação mínima permite voltar a correr.
+9. Pausa interrompe alterações.
+10. Stamina permanece dentro dos limites.
+
+### 30.6. Portas e chaves
+
+Teste:
+
+1. Diretoria inicia trancada.
+2. Diretoria sem chave permanece bloqueada.
+3. Chave correta permite desbloqueio.
+4. Desbloqueio atualiza colisão.
+5. Desbloqueio atualiza navegação.
+6. Desbloqueio atualiza visão.
+7. Fechar porta desbloqueada não a torna trancada.
+8. Reinício restaura o estado inicial.
+
+### 30.7. Energia
+
+Teste:
+
+1. Energia inicia desligada.
+2. Instalação sem fusível é rejeitada.
+3. Instalação válida consome exatamente um fusível.
+4. Instalação altera energia para RESTORED.
+5. Instalação repetida não consome itens.
+6. Iluminação responde ao estado de energia.
+7. Reinício restaura energia OFF.
+
+### 30.8. Objetivos
+
+Teste:
+
+1. Objetivo inicial disponível.
+2. Coleta da lanterna atualiza progressão.
+3. Coleta antecipada de fusível é reconhecida.
+4. Eventos repetidos não duplicam conclusão.
+5. Objetivos respeitam dependências reais.
+6. Progresso permanece consistente.
+7. Reinício restaura objetivos.
+8. Todos os objetivos podem ser concluídos.
+
+### 30.9. Esconderijos
+
+Teste:
+
+1. Entrada válida.
+2. Entrada fora do alcance rejeitada.
+3. Entrada desliga lanterna.
+4. Movimento bloqueado enquanto escondido.
+5. Saída válida restaura movimento.
+6. Saída bloqueada não teletransporta jogador.
+7. Reinício limpa estado de ocultação.
+
+### 30.10. Vitória
+
+Teste:
+
+1. Portão sem chave permanece trancado.
+2. Portão com chave e sem energia permanece trancado.
+3. Portão com energia e sem chave permanece trancado.
+4. Portão com ambos os requisitos pode abrir.
+5. Abrir portão não encerra automaticamente a partida.
+6. Região de saída não permite vitória antecipada.
+7. Travessia válida conclui a partida.
+8. Evento de vitória é emitido uma única vez.
+9. Cronômetro para após vitória.
+10. Reinício restaura a sessão.
+
+### 30.11. Transições
+
+Teste, conforme infraestrutura disponível:
+
+1. Transição inicia corretamente.
+2. Cliques duplicados são rejeitados.
+3. Troca de tela ocorre durante cobertura completa.
+4. Abertura aguarda GAME_READY.
+5. Falha de carregamento é tratada.
+6. Cancelamento limpa recursos.
+7. Preferência por movimento reduzido é respeitada.
+8. Não existem transições concorrentes.
+9. Cronômetro não inicia antes da revelação.
+10. A partida não recebe comandos durante a transição.
+
+### 30.12. Ranking
+
+Teste:
+
+1. Menu não possui opção Ranking.
+2. Navegação não possui tela de ranking.
+3. Vitória não persiste recordes.
+4. Configurações locais continuam preservadas.
+5. Não existem referências funcionais quebradas.
+
+### 30.13. Integração da progressão completa
+
+Implemente pelo menos um teste de integração de domínio que simule:
+
+```text
+Nova sessão
+    ↓
+Coletar lanterna
+    ↓
+Coletar chave da diretoria
+    ↓
+Desbloquear diretoria
+    ↓
+Coletar chave do portão
+    ↓
+Coletar fusível
+    ↓
+Restabelecer energia
+    ↓
+Desbloquear portão
+    ↓
+Atravessar saída
+    ↓
+Vitória
+```
+
+Implemente também um cenário de ordem alternativa:
+
+```text
+Coletar fusível antes da chave da diretoria
+    ↓
+Restabelecer energia
+    ↓
+Encontrar chave da diretoria
+    ↓
+Desbloquear diretoria
+    ↓
+Encontrar chave do portão
+    ↓
+Escapar
+```
+
+A progressão deverá funcionar sem estados inconsistentes.
+
+Não utilize testes que apenas confirmem constantes.
+
+Não confunda testes de domínio com validação física e visual no navegador.
+
+---
+
+## 31. VALIDAÇÃO FUNCIONAL NO NAVEGADOR
+
+Caso exista navegador disponível, execute os cenários abaixo.
+
+Caso contrário, classifique-os como NÃO VERIFICADOS e forneça instruções para execução no preview.
+
+### CT-04-01 — Menu
+
+Confirmar ausência do ranking.
+
+### CT-04-02 — Transição inicial
+
+Clicar em Jogar e verificar o efeito líquido.
+
+### CT-04-03 — Cliques duplicados
+
+Clicar repetidamente em Jogar.
+
+Resultado esperado: apenas uma navegação.
+
+### CT-04-04 — Início da partida
+
+Selecionar personagem e iniciar.
+
+Resultado esperado: transição cobre o carregamento e revela o cenário escuro.
+
+### CT-04-05 — Lanterna indisponível
+
+Pressionar F antes de coletar a lanterna.
+
+Resultado esperado: nenhuma ativação.
+
+### CT-04-06 — Coleta da lanterna
+
+Localizar e coletar utilizando E.
+
+### CT-04-07 — Feixe direcional
+
+Ligar a lanterna e movimentar o mouse.
+
+Resultado esperado: feixe acompanha a direção correta.
+
+### CT-04-08 — Bloqueio de luz
+
+Direcionar a lanterna contra paredes e portas fechadas.
+
+Resultado esperado: luz não atravessa obstáculos opacos.
+
+### CT-04-09 — Consumo de bateria
+
+Manter a lanterna ligada e verificar redução da carga.
+
+### CT-04-10 — Reposição
+
+Coletar pilha e utilizar R.
+
+### CT-04-11 — Stamina
+
+Correr continuamente até esgotar stamina.
+
+### CT-04-12 — Recuperação
+
+Parar de correr e verificar recuperação.
+
+### CT-04-13 — Inventário
+
+Abrir e fechar utilizando I.
+
+### CT-04-14 — Diretoria trancada
+
+Tentar abrir antes de encontrar a chave.
+
+### CT-04-15 — Chave da diretoria
+
+Coletar a chave na biblioteca e desbloquear a porta.
+
+### CT-04-16 — Chave do portão
+
+Encontrar a chave na diretoria.
+
+### CT-04-17 — Fusível
+
+Encontrar o fusível no laboratório.
+
+### CT-04-18 — Quadro elétrico
+
+Instalar o fusível e verificar a mudança de iluminação.
+
+### CT-04-19 — Esconderijos
+
+Entrar e sair utilizando H.
+
+### CT-04-20 — Portão bloqueado
+
+Tentar abrir o portão sem todos os requisitos.
+
+### CT-04-21 — Portão desbloqueado
+
+Abrir após obter a chave e restabelecer energia.
+
+### CT-04-22 — Vitória
+
+Atravessar a região de saída.
+
+### CT-04-23 — Tela de vitória
+
+Verificar personagem, tempo e objetivos, sem ranking.
+
+### CT-04-24 — Reinício
+
+Iniciar novamente e verificar restauração de todos os estados.
+
+### CT-04-25 — Laura
+
+Repetir os principais testes com Laura.
+
+### CT-04-26 — Pausa
+
+Confirmar interrupção de bateria, stamina e cronômetro.
+
+### CT-04-27 — Retorno ao menu
+
+Repetir pelo menos três ciclos completos de entrada e saída.
+
+### CT-04-28 — Regressão de colisões
+
+Testar paredes, móveis, portas e corredores após as novas implementações.
+
+### CT-04-29 — Desempenho
+
+Observar estabilidade durante movimentação, lanterna e iluminação dinâmica.
+
+### CT-04-30 — Progressão alternativa
+
+Coletar o fusível antes da chave da diretoria e concluir a partida.
+
+---
+
+## 32. CRITÉRIOS DE ACEITAÇÃO
+
+| ID | Critério |
+|---|---|
+| CA-04-01 | Baseline relevante preservado |
+| CA-04-02 | Ranking removido do menu |
+| CA-04-03 | Ranking removido funcionalmente |
+| CA-04-04 | Configurações locais preservadas |
+| CA-04-05 | Transição líquida implementada |
+| CA-04-06 | Transição ao clicar em Jogar |
+| CA-04-07 | Transição ao iniciar partida |
+| CA-04-08 | Carregamento sincronizado com GAME_READY |
+| CA-04-09 | Ausência de tela branca |
+| CA-04-10 | Cliques duplicados bloqueados |
+| CA-04-11 | Inventário funcional |
+| CA-04-12 | Itens únicos não duplicados |
+| CA-04-13 | Pilhas empilháveis |
+| CA-04-14 | Itens posicionados corretamente |
+| CA-04-15 | Itens essenciais alcançáveis |
+| CA-04-16 | Coleta contextual funcional |
+| CA-04-17 | Coleta através de paredes bloqueada |
+| CA-04-18 | Lanterna inicialmente indisponível |
+| CA-04-19 | Coleta da lanterna funcional |
+| CA-04-20 | Ativação por F |
+| CA-04-21 | Direcionamento pelo mouse |
+| CA-04-22 | Feixe luminoso direcional |
+| CA-04-23 | Paredes bloqueiam feixe |
+| CA-04-24 | Portas alteram propagação da luz |
+| CA-04-25 | Consumo de bateria funcional |
+| CA-04-26 | Bateria zerada desliga lanterna |
+| CA-04-27 | Reposição de bateria funcional |
+| CA-04-28 | Stamina funcional |
+| CA-04-29 | Corrida limitada por stamina |
+| CA-04-30 | Recuperação de stamina funcional |
+| CA-04-31 | Diretoria exige chave |
+| CA-04-32 | Desbloqueio sincroniza sistemas |
+| CA-04-33 | Chave do portão disponível |
+| CA-04-34 | Fusível disponível |
+| CA-04-35 | Quadro elétrico funcional |
+| CA-04-36 | Fusível consumido corretamente |
+| CA-04-37 | Energia restabelecida corretamente |
+| CA-04-38 | Iluminação restaurada mantém atmosfera |
+| CA-04-39 | Objetivos funcionais |
+| CA-04-40 | Progressão alternativa suportada |
+| CA-04-41 | Bilhetes funcionais |
+| CA-04-42 | Esconderijos funcionais |
+| CA-04-43 | Lanterna desliga ao esconder-se |
+| CA-04-44 | Saída de esconderijo segura |
+| CA-04-45 | HUD de sobrevivência funcional |
+| CA-04-46 | Cronômetro consistente |
+| CA-04-47 | Portão exige chave e energia |
+| CA-04-48 | Portão aberto permite passagem |
+| CA-04-49 | Vitória exige travessia da saída |
+| CA-04-50 | Tela de vitória funcional |
+| CA-04-51 | Vitória sem ranking |
+| CA-04-52 | Pausa interrompe simulação |
+| CA-04-53 | Reinício restaura estados |
+| CA-04-54 | Lucas e Laura preservados |
+| CA-04-55 | Colisões anteriores preservadas |
+| CA-04-56 | Navegação anterior preservada |
+| CA-04-57 | Ausência de recursos duplicados |
+| CA-04-58 | Contratos preparados para o Vigia |
+| CA-04-59 | Testes automatizados aprovados |
+| CA-04-60 | TypeScript aprovado |
+| CA-04-61 | ESLint aprovado |
+| CA-04-62 | Build aprovado |
+| CA-04-63 | Documentação atualizada |
+| CA-04-64 | Validação real no navegador |
+
+Classifique cada critério individualmente:
+
+- APROVADO.
+- PARCIAL.
+- REPROVADO.
+- NÃO VERIFICADO.
+
+Não declare critérios visuais ou físicos integralmente aprovados apenas porque o código compilou.
+
+---
+
+## 33. DOCUMENTAÇÃO OBRIGATÓRIA
+
+Atualize:
+
+- README.md
+- docs/GAME-SPEC.md
+- docs/ARCHITECTURE.md
+- docs/ASSET-MANIFEST.md
+- docs/IMPLEMENTATION-ROADMAP.md
+- docs/LIGHTING-SYSTEM.md
+- docs/MAP-LAYOUT.md
+
+Crie documentação específica conforme a necessidade:
+
+```text
+docs/
+├── SURVIVAL-SYSTEM.md
+├── INVENTORY-SYSTEM.md
+├── OBJECTIVE-SYSTEM.md
+├── SCREEN-TRANSITIONS.md
+└── IMP-04-REPORT.md
+```
+
+### SURVIVAL-SYSTEM.md
+
+Documente:
+
+- Lanterna.
+- Bateria.
+- Stamina.
+- Esconderijos.
+- Configurações de balanceamento.
+- Integração futura com o Vigia.
+
+### INVENTORY-SYSTEM.md
+
+Documente:
+
+- Catálogo de itens.
+- Regras de coleta.
+- Empilhamento.
+- Consumo.
+- Posições.
+- Restrições.
+
+### OBJECTIVE-SYSTEM.md
+
+Documente:
+
+- Objetivos.
+- Dependências.
+- Eventos.
+- Progressão alternativa.
+- Energia.
+- Portão.
+- Vitória.
+
+### SCREEN-TRANSITIONS.md
+
+Documente:
+
+- Dark Liquid Transition.
+- Máquina de estados.
+- Durações.
+- Integração React–Phaser.
+- GAME_READY.
+- Tratamento de falhas.
+- Movimento reduzido.
+
+### IMP-04-REPORT.md
+
+Documente os resultados efetivamente obtidos.
+
+Remova o ranking da especificação vigente.
+
+Preserve relatórios históricos anteriores, mesmo que mencionem a funcionalidade removida.
+
+Não reescreva o histórico do projeto.
+
+---
+
+## 34. RESTRIÇÕES DE ESCOPO
+
+Não implemente:
+
+- Inteligência artificial do Vigia.
+- Patrulhamento.
+- Perseguição.
+- Investigação de ruídos.
+- Captura.
+- Combate.
+- Multiplayer.
+- Ranking.
+- Sistema de pontuação competitiva.
+- Novas fases.
+- Novos personagens.
+- Backend.
+- Banco de dados remoto.
+- Autenticação.
+- Serviços externos.
+- Novos assets artísticos.
+- Sistema complexo de crafting.
+
+Não recrie a aplicação.
+
+Não substitua o mapa original.
+
+Não substitua os spritesheets oficiais.
+
+Não execute operações Git ou GitHub.
+
+Não publique o projeto.
+
+Não avance automaticamente para a IMP-05.
+
+---
+
+## 35. VALIDAÇÃO TÉCNICA FINAL
+
+Execute:
+
+```bash
+npm run typecheck
+npm run lint
+npm run test
+npm run build
+```
+
+Apresente os resultados reais.
+
+Informe:
+
+- Quantidade de testes anteriores.
+- Quantidade de testes preservados.
+- Quantidade de testes removidos.
+- Justificativa para remoções.
+- Quantidade de testes adicionados.
+- Quantidade total.
+- Testes aprovados.
+- Testes reprovados.
+- Erros de TypeScript.
+- Erros de ESLint.
+- Resultado do build.
+- Validações realizadas no navegador.
+- Validações não realizadas.
+
+Não invente resultados.
+
+Não remova testes apenas para obter uma execução aprovada.
+
+---
+
+## 36. RELATÓRIO FINAL OBRIGATÓRIO
+
+Apresente um relatório estruturado.
+
+### A. Resumo executivo
+
+Descreva as funcionalidades implementadas.
+
+### B. Baseline da IMP-03
+
+Informe os resultados anteriores às alterações.
+
+### C. Pendências da IMP-03
+
+Informe problemas investigados, corrigidos e ainda existentes.
+
+### D. Remoção do ranking
+
+Informe:
+
+- Arquivos removidos.
+- Componentes removidos.
+- Estados removidos.
+- Persistência removida.
+- Testes removidos ou substituídos.
+- Configurações preservadas.
+
+### E. Dark Liquid Transition
+
+Informe:
+
+- Técnica utilizada.
+- Durações.
+- Fluxos integrados.
+- Máquina de estados.
+- Evento GAME_READY.
+- Tratamento de falhas.
+- Movimento reduzido.
+
+### F. Inventário e itens
+
+Apresente uma tabela contendo:
+
+- Item.
+- Identificador.
+- Asset.
+- Ambiente.
+- Coordenadas reais.
+- Quantidade.
+- Regra de coleta.
+
+### G. Lanterna e bateria
+
+Informe:
+
+- Alcance.
+- Ângulo.
+- Intensidade.
+- Quantidade de raios.
+- Consumo.
+- Reposição.
+- Bloqueio de visão.
+- Limitações.
+
+### H. Stamina
+
+Informe:
+
+- Consumo.
+- Recuperação.
+- Atraso.
+- Limite mínimo de corrida.
+
+### I. Objetivos
+
+Apresente os objetivos, dependências e regras de conclusão.
+
+### J. Energia elétrica
+
+Informe:
+
+- Localização do quadro.
+- Regra de instalação.
+- Consumo do fusível.
+- Alteração da iluminação.
+
+### K. Esconderijos
+
+Apresente uma tabela contendo:
+
+- Identificador.
+- Ambiente.
+- Coordenadas.
+- Alcance.
+- Posição de saída.
+
+### L. Portão e vitória
+
+Informe as condições necessárias para concluir a partida.
+
+### M. HUD e controles
+
+### N. Arquivos criados
+
+### O. Arquivos modificados
+
+### P. Arquivos removidos
+
+### Q. Testes automatizados
+
+### R. Testes no navegador
+
+### S. Critérios de aceitação CA-04-01 a CA-04-64
+
+### T. Riscos e limitações
+
+### U. Preparação para a IMP-05
+
+Informe os contratos, eventos e estados disponíveis para a futura inteligência artificial do Vigia.
+
+Não implemente a IMP-05.
+
+---
+
+## 37. AUTORIZAÇÃO FINAL
+
+Você está autorizado a executar exclusivamente:
+
+**IMP-04 — Mecânicas de Sobrevivência, Lanterna, Inventário, Objetivos, Remoção do Ranking e Transições Cinematográficas.**
+
+Siga a sequência:
+
+RESEARCH → PLAN → IMPLEMENT → VALIDATE → REPORT.
+
+Prioridades obrigatórias:
+
+1. Preservar a estabilidade da IMP-03.
+2. Remover definitivamente o ranking.
+3. Implementar a transição líquida.
+4. Implementar inventário e coleta.
+5. Implementar lanterna funcional.
+6. Implementar bateria e stamina.
+7. Implementar chaves e desbloqueio.
+8. Implementar fusível e energia.
+9. Implementar objetivos.
+10. Implementar condição de vitória.
+11. Implementar HUD.
+12. Implementar esconderijos.
+13. Preparar a integração futura do Vigia.
+
+Caso o escopo completo apresente impedimentos, priorize o ciclo funcional de partida e registre claramente as funcionalidades parciais.
+
+Não esconda limitações.
+
+Não apresente resultados fictícios.
+
+Não declare a etapa concluída se não existir um caminho funcional para escapar da escola.
+
+Ao finalizar, interrompa a implementação e aguarde autorização para iniciar:
+
+**IMP-05 — Inteligência Artificial, Patrulhamento, Perseguição e Captura do Vigia.**
